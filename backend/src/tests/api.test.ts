@@ -4,8 +4,20 @@ import { env } from '../config/env';
 import * as repo from '../repositories/waterRepository';
 import { createApp, type JalRakshyaApp } from '../app';
 import { validateCsvRow } from '../validators/waterSchema';
-import { calculateWaterScore, predictFuture } from '../services/waterScoreService';
-import { getStatus, haversineKm, STATUS_BANDS } from '../../../shared/thresholds';
+import {
+  calculateDepletionIndex,
+  calculateSustainabilityScore,
+  calculateWaterScore,
+  calculateWQI,
+  linearRegression,
+  predictFuture,
+} from '../services/waterScoreService';
+import {
+  getPriorityReasons,
+  getStatus,
+  haversineKm,
+  STATUS_BANDS,
+} from '../../../shared/thresholds';
 
 describe('Jal-Rakshya API v1 (TypeScript)', () => {
   let app: JalRakshyaApp;
@@ -186,5 +198,72 @@ describe('Jal-Rakshya API v1 (TypeScript)', () => {
 
     if (prevDb) process.env.DATABASE_URL = prevDb;
     else delete process.env.DATABASE_URL;
+  });
+
+  it('computes WQI, depletion index, sustainability score, and linear regression', () => {
+    expect(calculateWQI(7.0)).toEqual({ index: 'Excellent', value: 95 });
+    expect(calculateWQI(7.8)).toEqual({ index: 'Good', value: 75 });
+    expect(calculateWQI(8.3)).toEqual({ index: 'Fair', value: 55 });
+    expect(calculateWQI(9.0)).toEqual({ index: 'Poor', value: 30 });
+
+    expect(calculateDepletionIndex(1.5).index).toBe('Sustainable');
+    expect(calculateDepletionIndex(3.0).index).toBe('Moderate');
+    expect(calculateDepletionIndex(5.0).index).toBe('Concerning');
+    expect(calculateDepletionIndex(7.5).index).toBe('Critical');
+
+    const sustainability = calculateSustainabilityScore({
+      location: 'TestVillage',
+      year: 2022,
+      consumption: 100,
+      perCapitaUsage: 100,
+      agriculturalUsage: 50,
+      industrialUsage: 20,
+      householdUsage: 30,
+      rainfall: 1500,
+      depletionRate: 0,
+      scarcityLevel: 'Low',
+      ph: 7.0,
+      groundwaterLevel: 5,
+      latitude: 20,
+      longitude: 73.8,
+      source: 'test',
+      isDemoSnapshot: true,
+      lastUpdated: new Date().toISOString(),
+    });
+    expect(sustainability).toBe(100);
+
+    expect(linearRegression([{ x: 2020, y: 5 }])).toEqual({ slope: 0, intercept: 0 });
+    const reg = linearRegression([
+      { x: 1, y: 2 },
+      { x: 2, y: 4 },
+      { x: 3, y: 6 },
+    ]);
+    expect(reg.slope).toBeCloseTo(2, 5);
+    expect(reg.intercept).toBeCloseTo(0, 5);
+
+    const reasons = getPriorityReasons({
+      groundwaterLevel: 16,
+      rainfall: 550,
+      depletionRate: 8,
+      ph: 8.5,
+    });
+    expect(reasons).toHaveLength(4);
+  });
+
+  it('serves metadata, OpenAPI JSON/HTML docs, and 404 for unknown stations', async () => {
+    const meta = await request(app).get('/api/v1/meta');
+    expect(meta.status).toBe(200);
+    expect(meta.body.thresholds.statusBands.safe.min).toBe(STATUS_BANDS.safeMin);
+
+    const spec = await request(app).get('/api/v1/openapi.json');
+    expect(spec.status).toBe(200);
+    expect(spec.body.openapi).toBe('3.1.0');
+
+    const docs = await request(app).get('/api/v1/docs');
+    expect(docs.status).toBe(200);
+    expect(docs.text).toContain('Jal-Rakshya API');
+
+    const missing = await request(app).get('/api/v1/water/DoesNotExistVillage123');
+    expect(missing.status).toBe(404);
   });
 });
