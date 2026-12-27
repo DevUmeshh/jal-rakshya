@@ -18,12 +18,12 @@ export function Navbar() {
     { to: '/priority', label: t.nav.priority, active: pathname === '/priority' },
     { to: '/compare', label: t.nav.compare, active: pathname === '/compare' },
     { to: '/calculator', label: t.nav.calculator, active: pathname === '/calculator' },
-    { to: '/reports', label: 'Reports', active: pathname === '/reports' },
+    { to: '/reports', label: t.nav.reports, active: pathname === '/reports' },
     { to: '/data-method', label: t.nav.dataMethod, active: pathname === '/data-method' },
   ];
 
   if (user && (user.role === 'officer' || user.role === 'admin')) {
-    items.splice(5, 0, { to: '/officer', label: 'Officer', active: pathname === '/officer' });
+    items.splice(5, 0, { to: '/officer', label: t.nav.officer, active: pathname === '/officer' });
   }
 
   return (
@@ -103,14 +103,14 @@ export function Navbar() {
                 }}
                 className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
               >
-                Sign out
+                {t.nav.signOut}
               </button>
             ) : (
               <Link
                 to="/login"
                 className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-river rounded-sm text-river hover:bg-river-tint"
               >
-                Sign in
+                {t.nav.signIn}
               </Link>
             )}
 
@@ -156,7 +156,7 @@ export function Navbar() {
               }}
               className="block w-full text-left px-3 py-2 text-sm font-medium rounded-sm border border-line text-ink hover:bg-subtle"
             >
-              Sign out ({user.role})
+              {t.nav.signOut} ({user.role})
             </button>
           ) : (
             <Link
@@ -164,7 +164,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="block px-3 py-2 text-sm font-medium rounded-sm border border-river text-river"
             >
-              Sign in / Register
+              {t.nav.signIn}
             </Link>
           )}
         </nav>

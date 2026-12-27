@@ -143,7 +143,11 @@ export default function ComparePage() {
                   <td className="py-2.5 px-4 tabular-nums">{c.location.groundwaterLevel}</td>
                   <td className="py-2.5 px-4 tabular-nums">{c.districtAverage.groundwaterLevel}</td>
                   <td className="py-2.5 px-4 tabular-nums">
-                    {diffText(c.location.groundwaterLevel, c.districtAverage.groundwaterLevel, true)}
+                    {diffText(
+                      c.location.groundwaterLevel,
+                      c.districtAverage.groundwaterLevel,
+                      true
+                    )}
                   </td>
                 </tr>
                 <tr>

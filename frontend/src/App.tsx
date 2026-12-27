@@ -67,7 +67,9 @@ export function App() {
                 <footer className="border-t border-line bg-surface">
                   <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span>Jal-Rakshya — Nashik District groundwater snapshot records</span>
-                    <span>Academic decision-support project · Not an official government portal</span>
+                    <span>
+                      Academic decision-support project · Not an official government portal
+                    </span>
                   </div>
                 </footer>
               </div>

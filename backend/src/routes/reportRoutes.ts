@@ -14,7 +14,13 @@ const createReportSchema = z.object({
     .finite()
     .min(VALIDATION_BOUNDS.groundwaterLevel.min, 'Depth must be >= 0 m')
     .max(VALIDATION_BOUNDS.groundwaterLevel.max, 'Depth must be <= 300 m'),
-  observedDate: z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Valid date is required'),
+  observedDate: z.string().refine((s) => {
+    const ms = Date.parse(s);
+    if (Number.isNaN(ms)) return false;
+    const minMs = Date.UTC(1950, 0, 1);
+    const maxMs = Date.now() + 24 * 60 * 60 * 1000;
+    return ms >= minMs && ms <= maxMs;
+  }, 'Observed date must be between 1950-01-01 and today'),
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
   notes: z.string().trim().max(500).optional().default(''),

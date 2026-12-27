@@ -159,3 +159,14 @@ export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(500).default(200),
 });
+
+export const compareQuerySchema = z.object({
+  location: z.string().trim().min(1).max(120).optional(),
+  loc1: z.string().trim().min(1).max(120).optional(),
+  loc2: z.string().trim().min(1).max(120).optional(),
+  nearbyLimit: z.coerce.number().int().min(1).max(10).default(4),
+});
+
+export const predictionsQuerySchema = z.object({
+  years: z.coerce.number().int().min(1).max(5).default(3),
+});

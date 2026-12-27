@@ -45,9 +45,14 @@ client.interceptors.response.use(
       err.response?.data?.message ||
       err.message ||
       'Request failed';
-    const custom = new Error(message) as Error & { code?: string; status?: number };
+    const custom = new Error(message) as Error & {
+      code?: string;
+      status?: number;
+      report?: ImportReport;
+    };
     custom.code = err.response?.data?.error?.code;
     custom.status = err.response?.status;
+    custom.report = err.response?.data?.report;
     return Promise.reject(custom);
   }
 );

@@ -50,9 +50,9 @@ export default function LoginPage() {
           className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded-sm"
         >
           <strong className="font-semibold text-warning">Database not connected yet:</strong> This
-          deployment is currently serving read-only CSV records. Once{' '}
-          <code>DATABASE_URL</code>, <code>DIRECT_URL</code>, and <code>JWT_SECRET</code> are set in
-          Vercel, sign-in, citizen reports, and officer review activate automatically.
+          deployment is currently serving read-only CSV records. Once <code>DATABASE_URL</code>,{' '}
+          <code>DIRECT_URL</code>, and <code>JWT_SECRET</code> are set in Vercel, sign-in, citizen
+          reports, and officer review activate automatically.
         </div>
       )}
 
@@ -144,11 +144,7 @@ export default function LoginPage() {
         )}
 
         <Button type="submit" disabled={submitting} className="w-full">
-          {submitting
-            ? 'Please wait...'
-            : mode === 'login'
-              ? 'Sign in'
-              : 'Create citizen account'}
+          {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create citizen account'}
         </Button>
       </form>
     </div>

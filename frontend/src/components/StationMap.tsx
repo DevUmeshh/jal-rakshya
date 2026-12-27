@@ -41,8 +41,15 @@ export function StationMap({
   const statusColor = (s: WaterStatus) => STATUS_COLORS[s];
 
   return (
-    <div className={`w-full border border-line rounded-sm overflow-hidden bg-subtle ${heightClass}`}>
-      <MapContainer center={center} zoom={zoom} scrollWheelZoom={false} className="w-full h-full z-0">
+    <div
+      className={`w-full border border-line rounded-sm overflow-hidden bg-subtle ${heightClass}`}
+    >
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        scrollWheelZoom={false}
+        className="w-full h-full z-0"
+      >
         <Recenter center={center} zoom={zoom} />
         <TileLayer url={tileUrl} attribution={attribution} />
         {stations.map((s) => {

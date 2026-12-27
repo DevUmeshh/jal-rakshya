@@ -4,12 +4,7 @@ import { FiArrowLeft } from 'react-icons/fi';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
-import {
-  DataNotice,
-  ErrorState,
-  LoadingState,
-  StatusLabel,
-} from '../components/ui';
+import { DataNotice, ErrorState, LoadingState, StatusLabel } from '../components/ui';
 import type { StationOverview } from '../types/api';
 
 export default function VillagePage() {
@@ -186,7 +181,9 @@ export default function VillagePage() {
               <tr>
                 <td className="py-2.5 px-4 font-medium">{t.common.scarcity}</td>
                 <td className="py-2.5 px-4">{s.scarcityLevel}</td>
-                <td className="py-2.5 px-4 text-muted">Dataset label (not used for status counts)</td>
+                <td className="py-2.5 px-4 text-muted">
+                  Dataset label (not used for status counts)
+                </td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-medium">Sector usage</td>

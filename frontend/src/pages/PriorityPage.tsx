@@ -230,9 +230,7 @@ export default function PriorityPage() {
       </section>
 
       {query.isLoading && <LoadingState />}
-      {query.error && (
-        <ErrorState message={query.error.message} onRetry={() => query.refetch()} />
-      )}
+      {query.error && <ErrorState message={query.error.message} onRetry={() => query.refetch()} />}
       {!query.isLoading && !query.error && query.data?.items.length === 0 && (
         <EmptyState message="Try clearing one or more filters." />
       )}

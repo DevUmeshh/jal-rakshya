@@ -1,6 +1,10 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as waterService from '../services/waterService';
-import { priorityQuerySchema } from '../validators/waterSchema';
+import {
+  compareQuerySchema,
+  predictionsQuerySchema,
+  priorityQuerySchema,
+} from '../validators/waterSchema';
 import { AppError } from '../middleware/errorHandler';
 
 export function getAllOverview(_req: Request, res: Response): void {
@@ -34,11 +38,17 @@ export function getPriorityList(req: Request, res: Response, next: NextFunction)
 }
 
 export function compareLocations(req: Request, res: Response, next: NextFunction): void {
-  const { location, loc1, loc2, nearbyLimit } = req.query;
+  const parsed = compareQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    next(
+      new AppError(400, 'INVALID_QUERY', 'Invalid compare query parameters', parsed.error.issues)
+    );
+    return;
+  }
+  const { location, loc1, loc2, nearbyLimit } = parsed.data;
 
   if (location) {
-    const limit = Math.max(1, Math.min(10, Number(nearbyLimit) || 4));
-    const comparison = waterService.getCompareWithDistrictAndNearby(String(location), limit);
+    const comparison = waterService.getCompareWithDistrictAndNearby(location, nearbyLimit);
     if (!comparison) {
       next(new AppError(404, 'LOCATION_NOT_FOUND', `No data found for location: ${location}`));
       return;
@@ -61,7 +71,7 @@ export function compareLocations(req: Request, res: Response, next: NextFunction
   res.json({
     success: true,
     mode: 'pair',
-    comparison: waterService.getComparePair(String(loc1), String(loc2)),
+    comparison: waterService.getComparePair(loc1, loc2),
   });
 }
 
@@ -104,8 +114,22 @@ export function getAlerts(req: Request, res: Response, next: NextFunction): void
 }
 
 export function getPredictions(req: Request, res: Response, next: NextFunction): void {
-  const yearsAhead = Number(req.query.years) || 3;
-  const result = waterService.getStationPredictions(String(req.params.location), yearsAhead);
+  const parsed = predictionsQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    next(
+      new AppError(
+        400,
+        'INVALID_QUERY',
+        'Query parameter "years" must be an integer between 1 and 5',
+        parsed.error.issues
+      )
+    );
+    return;
+  }
+  const result = waterService.getStationPredictions(
+    String(req.params.location),
+    parsed.data.years
+  );
   if (result === null) {
     next(
       new AppError(404, 'LOCATION_NOT_FOUND', `No data found for location: ${req.params.location}`)

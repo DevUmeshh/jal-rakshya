@@ -34,6 +34,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
   }
 }

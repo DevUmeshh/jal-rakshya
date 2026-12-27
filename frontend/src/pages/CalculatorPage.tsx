@@ -31,9 +31,7 @@ export default function CalculatorPage() {
 
   const stations = useMemo(
     () =>
-      [...(overviewQuery.data?.data ?? [])].sort((a, b) =>
-        a.location.localeCompare(b.location)
-      ),
+      [...(overviewQuery.data?.data ?? [])].sort((a, b) => a.location.localeCompare(b.location)),
     [overviewQuery.data]
   );
 
@@ -46,17 +44,22 @@ export default function CalculatorPage() {
   const rainfallMm = rainfallOverride ?? matchedStation?.rainfall ?? 780;
 
   const results = useMemo(() => {
-    const areaSqm = unit === 'sqft' ? area * 0.092903 : area;
+    const safeArea = Math.max(0, Number.isFinite(area) ? area : 0);
+    const safeRain = Math.max(0, Number.isFinite(rainfallMm) ? rainfallMm : 0);
+    const safeHousehold = Math.max(1, Number.isFinite(household) ? household : 1);
+    const safeDailyNeed = Math.max(1, Number.isFinite(dailyNeed) ? dailyNeed : 1);
+    const areaSqm = unit === 'sqft' ? safeArea * 0.092903 : safeArea;
     const mat = MATERIALS.find((m) => m.id === materialId) ?? MATERIALS[0];
     const eff = Math.max(0.1, Math.min(1, efficiencyPct / 100));
-    const annualHarvest = Math.max(0, Math.round(areaSqm * rainfallMm * mat.coeff * eff));
+    const annualHarvest = Math.round(areaSqm * safeRain * mat.coeff * eff);
     const monthlyAvg = Math.round(annualHarvest / 12);
-    const annualNeed = Math.max(1, Math.round(household * dailyNeed * 365));
+    const annualNeed = Math.round(safeHousehold * safeDailyNeed * 365);
     const sharePct = Math.min(100, Math.round((annualHarvest / annualNeed) * 100));
     const tankSize =
       annualHarvest > 0 ? Math.max(1000, Math.ceil((annualHarvest * 0.25) / 1000) * 1000) : 0;
     return {
       areaSqm: +areaSqm.toFixed(1),
+      safeRain,
       coeff: mat.coeff,
       eff,
       annualHarvest,
@@ -64,6 +67,7 @@ export default function CalculatorPage() {
       annualNeed,
       sharePct,
       tankSize,
+      wasClamped: area < 0 || rainfallMm < 0 || efficiencyPct < 10 || efficiencyPct > 100,
     };
   }, [area, unit, materialId, rainfallMm, efficiencyPct, household, dailyNeed]);
 
@@ -231,7 +235,9 @@ export default function CalculatorPage() {
                 </tr>
                 <tr>
                   <td className="py-2 text-muted">{t.calculator.shareCovered}</td>
-                  <td className="py-2 text-right font-semibold tabular-nums">{results.sharePct}%</td>
+                  <td className="py-2 text-right font-semibold tabular-nums">
+                    {results.sharePct}%
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2 text-muted">{t.calculator.tankSize}</td>
@@ -249,11 +255,17 @@ export default function CalculatorPage() {
               Harvest (L) = Area (m²) × Rainfall (mm) × Runoff × Efficiency
             </p>
             <p className="tabular-nums">
-              {results.areaSqm} m² × {rainfallMm} mm × {results.coeff} × {results.eff.toFixed(2)} ={' '}
+              {results.areaSqm} m² × {results.safeRain} mm × {results.coeff} ×{' '}
+              {results.eff.toFixed(2)} ={' '}
               <strong className="text-ink">
                 {results.annualHarvest.toLocaleString('en-IN')} L
               </strong>
             </p>
+            {results.wasClamped && (
+              <p role="status" className="text-warning font-medium">
+                Out-of-range inputs were clamped to valid bounds for this estimate.
+              </p>
+            )}
             <ul className="list-disc pl-4 space-y-1">
               <li>1 mm of rain on 1 m² equals 1 litre.</li>
               <li>Suggested tank assumes storing 25% of annual harvest at one time.</li>

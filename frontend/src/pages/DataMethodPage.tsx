@@ -129,7 +129,9 @@ export default function DataMethodPage() {
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4">pH deviation from {thresholds.normalizationBounds.ph.ideal}</td>
+                <td className="py-2 px-4">
+                  pH deviation from {thresholds.normalizationBounds.ph.ideal}
+                </td>
                 <td className="py-2 px-4 tabular-nums">
                   ±{thresholds.normalizationBounds.ph.maxDeviation}
                 </td>

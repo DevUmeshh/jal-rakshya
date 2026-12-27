@@ -22,6 +22,7 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
+  const [searchFeedback, setSearchFeedback] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState('');
@@ -89,8 +90,17 @@ export default function HomePage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!search.trim()) {
+      setSearchFeedback(t.home.searchEmpty);
+      return;
+    }
     const target = searchMatches[0];
-    if (target) navigate(`/village/${encodeURIComponent(target.location)}`);
+    if (target) {
+      setSearchFeedback('');
+      navigate(`/village/${encodeURIComponent(target.location)}`);
+    } else {
+      setSearchFeedback(t.home.searchNoMatch);
+    }
   };
 
   const isLoading = overviewQuery.isLoading || statsQuery.isLoading;
@@ -114,8 +124,14 @@ export default function HomePage() {
       </div>
 
       {/* Search + Use my location FIRST */}
-      <section aria-label={t.common.searchLabel} className="bg-surface border border-line rounded-sm p-4">
-        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2 sm:items-end">
+      <section
+        aria-label={t.common.searchLabel}
+        className="bg-surface border border-line rounded-sm p-4"
+      >
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex flex-col sm:flex-row gap-2 sm:items-end"
+        >
           <div className="flex-1 min-w-0 relative">
             <label htmlFor="home-search" className="block text-xs font-semibold text-ink mb-1">
               {t.common.searchLabel}
@@ -130,7 +146,10 @@ export default function HomePage() {
                 id="home-search"
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSearchFeedback('');
+                }}
                 placeholder={t.common.searchPlaceholder}
                 autoComplete="off"
                 className="w-full pl-9 pr-3 py-2 text-sm bg-canvas border border-line rounded-sm text-ink placeholder:text-muted"
@@ -172,6 +191,11 @@ export default function HomePage() {
           </Button>
         </form>
 
+        {searchFeedback && (
+          <p role="status" className="mt-2 text-xs text-warning font-medium">
+            {searchFeedback}
+          </p>
+        )}
         {gpsError && (
           <p role="alert" className="mt-2 text-xs text-critical font-medium">
             {gpsError}
@@ -286,7 +310,8 @@ export default function HomePage() {
                 ))}
               </div>
               <p className="text-xs text-muted tabular-nums">
-                Showing {filteredStations.length} of {allStations.length}
+                {t.home.showingCount} {filteredStations.length} {t.home.ofCount}{' '}
+                {allStations.length}
               </p>
             </div>
 
@@ -360,7 +385,10 @@ export default function HomePage() {
               <p className="text-xs text-muted mt-0.5 mb-3">{t.common.officialNote}</p>
               <ul className="border border-line rounded-sm bg-surface divide-y divide-line">
                 {linksQuery.data.links.map((link) => (
-                  <li key={link.id} className="p-3 sm:flex sm:items-baseline sm:justify-between gap-4">
+                  <li
+                    key={link.id}
+                    className="p-3 sm:flex sm:items-baseline sm:justify-between gap-4"
+                  >
                     <div>
                       <a
                         href={link.url}

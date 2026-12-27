@@ -29,9 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [darkMode]);
 
   return (
-    <ThemeContext.Provider
-      value={{ darkMode, toggleDarkMode: () => setDarkMode((prev) => !prev) }}
-    >
+    <ThemeContext.Provider value={{ darkMode, toggleDarkMode: () => setDarkMode((prev) => !prev) }}>
       {children}
     </ThemeContext.Provider>
   );

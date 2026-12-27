@@ -102,6 +102,13 @@ describe('Jal-Rakshya API v1 (TypeScript)', () => {
     expect(cmp.status).toBe(200);
     expect(cmp.body.comparison.districtAverage.totalLocations).toBe(314);
     expect(cmp.body.comparison.nearby).toHaveLength(3);
+
+    // Invalid numeric query params must return 400 rather than silently coercing
+    expect((await request(app).get('/api/v1/water/compare?location=Abhona&nearbyLimit=-5')).status).toBe(400);
+    expect((await request(app).get('/api/v1/water/compare?location=Abhona&nearbyLimit=abc')).status).toBe(400);
+    expect((await request(app).get('/api/v1/water/Abhona/predictions?years=-2')).status).toBe(400);
+    expect((await request(app).get('/api/v1/water/Abhona/predictions?years=abc')).status).toBe(400);
+    expect((await request(app).get('/api/v1/water/Abhona/predictions?years=99')).status).toBe(400);
   });
 
   it('protects CSV upload and rejects invalid values like -999', async () => {

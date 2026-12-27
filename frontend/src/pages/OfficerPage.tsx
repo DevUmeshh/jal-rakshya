@@ -45,7 +45,9 @@ export default function OfficerPage() {
       setImportResult(res.report);
       qc.invalidateQueries({ queryKey: ['admin-audit'] });
     } catch (err) {
-      setImportError(err instanceof Error ? err.message : 'Import failed');
+      const apiErr = err as Error & { report?: ImportReport };
+      setImportError(apiErr instanceof Error ? apiErr.message : 'Import failed');
+      if (apiErr.report) setImportResult(apiErr.report);
     }
   };
 
@@ -183,9 +185,21 @@ export default function OfficerPage() {
               </p>
             )}
             {importResult && (
-              <div className="text-xs border border-line bg-canvas p-3 rounded-sm">
-                Total: {importResult.totalRows} · Accepted: {importResult.acceptedCount} · Rejected:{' '}
-                {importResult.rejectedCount} · Committed: {String(importResult.committed)}
+              <div className="text-xs border border-line bg-canvas p-3 rounded-sm space-y-2">
+                <p>
+                  Total: {importResult.totalRows} · Accepted: {importResult.acceptedCount} ·
+                  Rejected: {importResult.rejectedCount} · Committed:{' '}
+                  {String(importResult.committed)}
+                </p>
+                {importResult.errors.length > 0 && (
+                  <ul className="list-disc pl-4 space-y-1 text-critical">
+                    {importResult.errors.map((e) => (
+                      <li key={e.row}>
+                        Row {e.row}: {e.errors.join('; ')}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </section>
