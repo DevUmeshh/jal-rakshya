@@ -3,33 +3,41 @@
 ## High-Level Flow
 
 ```
-Browser (React 18 + Vite + Tailwind, EN/HI/MR, Leaflet Map)
+Browser (React 18 + Vite + TypeScript + React Query + Tailwind, EN/HI/MR, Leaflet Map)
    │
-   │  /api/*  (Vite proxy locally; vercel.json rewrite in production)
+   │  /api/v1/*  (Vite proxy locally; vercel.json rewrite in production)
    ▼
-Express App (backend/app.js)  ←  api/index.js (Vercel serverless wrapper)
-   ├─ Middleware: requestId → helmet → CORS allow-list → rateLimit → body limits
+Express App (backend/src/app.ts)  ←  api/index.js (Vercel serverless wrapper)
+   ├─ Middleware: requestId → helmet → CORS allow-list → rateLimit → body limits → cookieParser
    ├─ Routes → Controllers → Services → Repository
-   │     ├─ config/thresholds.js     (SINGLE source of truth for scores/statuses/alerts)
-   │     ├─ config/officialLinks.js  (verified external portal links)
-   │     ├─ validators/waterSchema.js (Zod row & query validation)
-   │     └─ repositories/waterRepository.js (reads real rows from data/raw/new_nsk_gwater.csv)
+   │     ├─ shared/thresholds.ts             (SINGLE source of truth for scores/statuses/alerts)
+   │     ├─ backend/src/config/officialLinks.ts
+   │     ├─ backend/src/validators/waterSchema.ts (Zod row & query validation)
+   │     ├─ backend/src/repositories/waterRepository.ts (reads real rows from data/raw/new_nsk_gwater.csv)
+   │     ├─ backend/src/openapi/spec.ts      (OpenAPI 3.1 JSON + HTML reference at /api/v1/docs)
+   │     └─ backend/src/db/prisma.ts         (optional PostgreSQL / Neon via Prisma ORM)
    └─ Error Handler (consistent JSON envelope with code, message, requestId)
 ```
 
-## Why Read-Only CSV Mode?
-Vercel Serverless Functions run on ephemeral, read-only filesystems. Writing uploaded CSVs to disk does not persist across cold starts or instances. To avoid silent data loss or unauthenticated mutations:
-- `GET` routes serve the bundled `data/raw/new_nsk_gwater.csv` (`314` unique locations, 1 real row each).
-- `POST /api/upload/csv` is gated by `ADMIN_UPLOAD_TOKEN` (`503 UPLOAD_DISABLED` if unset) and clearly reports that memory writes are non-persistent.
-- To support persistent writes in production, add hosted PostgreSQL (e.g. Neon) using `DATABASE_URL` in Vercel environment variables.
+## Public Snapshot CSV + Optional PostgreSQL Persistence
+Vercel Serverless Functions run on ephemeral, read-only filesystems, so local file writes do not persist across cold starts:
+- Public station `GET` routes serve the bundled `data/raw/new_nsk_gwater.csv` (`314` unique locations, 1 real row each).
+- `POST /api/v1/upload/csv` is gated by `ADMIN_UPLOAD_TOKEN` (`503 UPLOAD_DISABLED` if unset) and validates rows via Zod without silently persisting to disk.
+- Persistent features—accounts (`/api/v1/auth/*`), citizen reports (`/api/v1/reports/*`), officer approval workflow, transactional admin CSV imports (`/api/v1/admin/import-csv`), and immutable `AuditLog` entries (`/api/v1/admin/audit-logs`)—use **Prisma + PostgreSQL (Neon)** configured via `DATABASE_URL`, `DIRECT_URL`, and `JWT_SECRET`.
+- When `DATABASE_URL` is absent, DB-backed endpoints explicitly return `503 DATABASE_REQUIRED`.
 
-## Single Threshold Module (`backend/config/thresholds.js`)
-Previously, District Stats counted stations by `scarcityLevel` while District Alerts counted them by `waterScore` status, causing conflicting numbers on the same screen. Now every endpoint (`stats/district`, `district-alerts`, `overview/all`, `rankings`, `priority`, `compare`, `summary`, and `/api/meta`) reads from `backend/config/thresholds.js`:
+## Authentication, CSRF, and RBAC
+- Sessions use `bcryptjs` password hashes and `httpOnly` JWT cookies (`backend/src/middleware/auth.ts`).
+- State-changing authenticated routes enforce double-submit CSRF validation (`verifyCsrf`).
+- Roles are `citizen`, `officer`, and `admin`, enforced via `requireRole(...)`.
+
+## Single Threshold Module (`shared/thresholds.ts`)
+Previously, District Stats counted stations by `scarcityLevel` while District Alerts counted them by `waterScore` status, causing conflicting numbers on the same screen. Now every endpoint (`stats/district`, `district-alerts`, `overview/all`, `rankings`, `priority`, `compare`, `summary`, and `/api/v1/meta`) and the frontend share `shared/thresholds.ts`:
 - **Safe:** `waterScore >= 70`
 - **Warning:** `40 <= waterScore < 70`
 - **Critical:** `waterScore < 40`
 
-An automated test in `backend/tests/api.test.js` asserts exact equality across all three district endpoints.
+Automated tests in `backend/src/tests/api.test.ts` (Vitest + Supertest) assert exact equality across `stats/district`, `district-alerts`, and `priority`.
 
 ## Data Honesty Rules
 - `generateMultiYearData` was **deleted** — no synthetic 2016–2021 history is ever created.
