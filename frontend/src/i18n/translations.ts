@@ -144,6 +144,10 @@ export const translations = {
       translationNote:
         'Hindi and Marathi interface strings should be checked by a native speaker before public release.',
     },
+    notFound: {
+      title: 'Page not found',
+      body: 'The address you opened does not match a page in Jal-Rakshya.',
+    },
   },
   hi: {
     brand: 'जल-रक्षा',
@@ -281,6 +285,10 @@ export const translations = {
       translationNote:
         'सार्वजनिक उपयोग से पहले हिन्दी और मराठी अनुवाद की मातृभाषी द्वारा समीक्षा की जानी चाहिए।',
     },
+    notFound: {
+      title: 'पृष्ठ नहीं मिला',
+      body: 'आपने जो पता खोला है वह जल-रक्षा के किसी पृष्ठ से मेल नहीं खाता।',
+    },
   },
   mr: {
     brand: 'जल-रक्षा',
@@ -416,6 +424,10 @@ export const translations = {
       limitationsHeading: 'मर्यादा',
       apiHeading: 'API संदर्भ',
       translationNote: 'सार्वजनिक वापरापूर्वी हिंदी आणि मराठी मजकुराची मूळ भाषिकाकडून तपासणी करावी.',
+    },
+    notFound: {
+      title: 'पृष्ठ सापडले नाही',
+      body: 'तुम्ही उघडलेला पत्ता जल-रक्षा मधील कोणत्याही पृष्ठाशी जुळत नाही.',
     },
   },
 };
