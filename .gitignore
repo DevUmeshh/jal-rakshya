@@ -5,6 +5,7 @@ backend/node_modules/
 
 # Build
 frontend/dist/
+backend/dist/
 
 # Environment
 .env

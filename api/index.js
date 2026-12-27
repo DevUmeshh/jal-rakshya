@@ -1,8 +1,8 @@
 /**
- * Vercel Serverless Function Entry Point
- * Wraps the Express app and ensures the bundled CSV is loaded on cold starts.
+ * Vercel Serverless Entry Point
+ * Loads the compiled TypeScript Express app from backend/dist/.
  */
-const { createApp } = require('../backend/app');
+const { createApp } = require('../backend/dist/backend/src/app');
 
 const app = createApp();
 

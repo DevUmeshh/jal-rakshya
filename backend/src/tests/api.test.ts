@@ -1,0 +1,148 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import request from 'supertest';
+import { env } from '../config/env';
+import * as repo from '../repositories/waterRepository';
+import { createApp, type JalRakshyaApp } from '../app';
+import { validateCsvRow } from '../validators/waterSchema';
+import { calculateWaterScore, predictFuture } from '../services/waterScoreService';
+import { getStatus, haversineKm, STATUS_BANDS } from '../../../shared/thresholds';
+
+describe('Jal-Rakshya API v1 (TypeScript)', () => {
+  let app: JalRakshyaApp;
+
+  beforeEach(async () => {
+    env.ADMIN_UPLOAD_TOKEN = '';
+    await repo.loadInitialData();
+    app = createApp();
+  });
+
+  it('serves only real CSV rows with zero synthetic inflation', async () => {
+    const health = await request(app).get('/api/v1/health');
+    expect(health.status).toBe(200);
+    expect(health.body.loadedRecords).toBe(314);
+    expect(health.headers['x-request-id']).toBeTruthy();
+
+    const locs = await request(app).get('/api/v1/locations?limit=500');
+    expect(locs.body.pagination.total).toBe(314);
+
+    const sampleLoc = encodeURIComponent(locs.body.data[0].name);
+    const rows = await request(app).get(`/api/v1/water/${sampleLoc}`);
+    expect(rows.status).toBe(200);
+    expect(rows.body.count).toBe(1);
+    expect(rows.body.hasMultiYearHistory).toBe(false);
+  });
+
+  it('agrees on Safe/Warning/Critical counts across stats, alerts, and priority list', async () => {
+    const [statsRes, alertsRes, priorityRes] = await Promise.all([
+      request(app).get('/api/v1/water/stats/district'),
+      request(app).get('/api/v1/water/district-alerts'),
+      request(app).get('/api/v1/water/priority?limit=1'),
+    ]);
+
+    const s = statsRes.body.stats;
+    const a = alertsRes.body.summary;
+    const p = priorityRes.body.summary;
+
+    expect(s.safeCount).toBe(a.safeCount);
+    expect(s.warningCount).toBe(a.warningCount);
+    expect(s.criticalCount).toBe(a.criticalCount);
+    expect(p.safeCount).toBe(s.safeCount);
+    expect(p.warningCount).toBe(s.warningCount);
+    expect(p.criticalCount).toBe(s.criticalCount);
+    expect(s.safeCount + s.warningCount + s.criticalCount).toBe(314);
+  });
+
+  it('hides forecasts and YoY changes when history is too short', async () => {
+    const pred = await request(app).get('/api/v1/water/Abhona/predictions');
+    expect(pred.status).toBe(200);
+    expect(pred.body.available).toBe(false);
+    expect(pred.body.predictions).toEqual([]);
+
+    const changes = await request(app).get('/api/v1/water/Abhona/yearly-changes');
+    expect(changes.status).toBe(200);
+    expect(changes.body.available).toBe(false);
+
+    const summary = await request(app).get('/api/v1/water/Abhona/summary');
+    expect(summary.status).toBe(200);
+    expect(summary.body.summary.trendAvailable).toBe(false);
+    expect(summary.body.summary.recommendedActions).toHaveLength(3);
+  });
+
+  it('computes forecast when >= 3 real points exist', () => {
+    const result = predictFuture(
+      [
+        { year: 2020, groundwaterLevel: 10, rainfall: 900, depletionRate: 3 },
+        { year: 2021, groundwaterLevel: 11, rainfall: 850, depletionRate: 3.5 },
+        { year: 2022, groundwaterLevel: 12, rainfall: 800, depletionRate: 4 },
+      ],
+      2
+    );
+    expect(result.available).toBe(true);
+    expect(result.predictions).toHaveLength(2);
+  });
+
+  it('serves verified official links and omits fake gov updates', async () => {
+    const res = await request(app).get('/api/v1/resources/official');
+    expect(res.status).toBe(200);
+    expect(res.body.links.length).toBeGreaterThanOrEqual(4);
+    for (const l of res.body.links) {
+      expect(l.url.startsWith('https://')).toBe(true);
+    }
+    const fake = await request(app).get('/api/v1/water/district-gov-updates');
+    expect(fake.status).toBe(404);
+  });
+
+  it('computes Haversine nearby stations and village-vs-district comparison', async () => {
+    const near = await request(app).get('/api/v1/locations/nearby?lat=19.9975&lng=73.7898&limit=4');
+    expect(near.status).toBe(200);
+    expect(near.body.data).toHaveLength(4);
+    expect(haversineKm(19.9975, 73.7898, 19.9975, 73.7898)).toBe(0);
+
+    const cmp = await request(app).get('/api/v1/water/compare?location=Abhona&nearbyLimit=3');
+    expect(cmp.status).toBe(200);
+    expect(cmp.body.comparison.districtAverage.totalLocations).toBe(314);
+    expect(cmp.body.comparison.nearby).toHaveLength(3);
+  });
+
+  it('protects CSV upload and rejects invalid values like -999', async () => {
+    const disabled = await request(app).post('/api/v1/upload/csv');
+    expect(disabled.status).toBe(503);
+
+    env.ADMIN_UPLOAD_TOKEN = 'secret-test-token';
+    const unauth = await request(app).post('/api/v1/upload/csv').set('x-admin-token', 'wrong');
+    expect(unauth.status).toBe(401);
+
+    const badCsv = [
+      'Location,Year,Consumption (Ml),Per Capita Water Usage (l/d),Agricultural Water Usage (Ml),Industrial Water Usage (Ml),Household Water Usage (Ml),Rainfall (mm),Groundwater Depletion Rate (%),Water Scarcity Level,pH,Groundwater Level (m),Latitude,Longitude',
+      'BadStation,2022,500,120,200,100,200,800,3.5,Moderate,7.1,-999,20.0,73.8',
+    ].join('\n');
+
+    const badUpload = await request(app)
+      .post('/api/v1/upload/csv')
+      .set('x-admin-token', 'secret-test-token')
+      .attach('csvFile', Buffer.from(badCsv), 'bad.csv');
+
+    expect(badUpload.status).toBe(400);
+    expect(badUpload.body.report.rejectedCount).toBe(1);
+    expect(repo.findLocation('BadStation')).toBeNull();
+  });
+
+  it('enforces shared score bounds and CORS rules', async () => {
+    expect(calculateWaterScore({ groundwaterLevel: 4, rainfall: 1500, depletionRate: 0, ph: 7 })).toBe(100);
+    expect(getStatus(STATUS_BANDS.safeMin)).toBe('Safe');
+    expect(getStatus(STATUS_BANDS.warningMin)).toBe('Warning');
+    expect(getStatus(STATUS_BANDS.warningMin - 1)).toBe('Critical');
+
+    const check = validateCsvRow({ Location: 'X', Year: '2022', 'Groundwater Level (m)': '-999' });
+    expect(check.ok).toBe(false);
+
+    const denied = await request(app).get('/api/v1/health').set('Origin', 'https://evil.example');
+    expect(denied.status).toBe(403);
+
+    const allowed = await request(app)
+      .get('/api/v1/health')
+      .set('Host', 'app.example.com')
+      .set('Origin', 'https://app.example.com');
+    expect(allowed.status).toBe(200);
+  });
+});

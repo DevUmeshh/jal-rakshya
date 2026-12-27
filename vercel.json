@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "buildCommand": "cd frontend && npm run build",
+  "buildCommand": "cd backend && npm run build && cd ../frontend && npm run build",
   "outputDirectory": "frontend/dist",
   "installCommand": "npm install && cd backend && npm install && cd ../frontend && npm install",
   "functions": {
     "api/index.js": {
-      "includeFiles": "data/raw/new_nsk_gwater.csv",
+      "includeFiles": "{data/raw/new_nsk_gwater.csv,backend/dist/**}",
       "maxDuration": 30
     }
   },

@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
+import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
+import { LANGUAGES } from '../i18n/translations';
+
+export function Navbar() {
+  const { darkMode, toggleDarkMode } = useTheme();
+  const { lang, setLang, t } = useLanguage();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+
+  const items = [
+    { to: '/', label: t.nav.map, active: pathname === '/' || pathname.startsWith('/village/') },
+    { to: '/priority', label: t.nav.priority, active: pathname === '/priority' },
+    { to: '/compare', label: t.nav.compare, active: pathname === '/compare' },
+    { to: '/calculator', label: t.nav.calculator, active: pathname === '/calculator' },
+    { to: '/data-method', label: t.nav.dataMethod, active: pathname === '/data-method' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 bg-surface border-b border-line">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-river focus:text-white focus:px-3 focus:py-2 focus:rounded-sm focus:text-sm"
+      >
+        {t.skipToContent}
+      </a>
+
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-14 gap-3">
+          <Link to="/" className="flex items-baseline gap-2 min-w-0 flex-shrink-0">
+            <span className="text-base font-bold text-river tracking-tight">{t.brand}</span>
+            <span className="hidden sm:inline text-xs text-muted border-l border-line pl-2">
+              {t.regionTag}
+            </span>
+          </Link>
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+            {items.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={item.active ? 'page' : undefined}
+                className={`px-3 py-1.5 text-sm font-medium rounded-sm border transition-colors whitespace-nowrap ${
+                  item.active
+                    ? 'border-river bg-river-tint text-river'
+                    : 'border-transparent text-muted hover:text-ink hover:bg-subtle'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div
+              role="group"
+              aria-label={t.nav.language}
+              className="flex border border-line rounded-sm overflow-hidden"
+            >
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => setLang(l.code)}
+                  aria-pressed={lang === l.code}
+                  title={l.label}
+                  className={`px-2 py-1 text-xs font-semibold border-r border-line last:border-r-0 ${
+                    lang === l.code
+                      ? 'bg-river text-white dark:text-[#14191D]'
+                      : 'bg-surface text-muted hover:text-ink hover:bg-subtle'
+                  }`}
+                >
+                  {l.short}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? t.nav.light : t.nav.dark}
+              aria-pressed={darkMode}
+              className="p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+            >
+              {darkMode ? <FiSun size={15} /> : <FiMoon size={15} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-label={t.nav.menu}
+              className="md:hidden p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+            >
+              {open ? <FiX size={16} /> : <FiMenu size={16} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {open && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden border-t border-line bg-surface px-4 py-2 space-y-1"
+        >
+          {items.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setOpen(false)}
+              aria-current={item.active ? 'page' : undefined}
+              className={`block px-3 py-2 text-sm font-medium rounded-sm border ${
+                item.active
+                  ? 'border-river bg-river-tint text-river'
+                  : 'border-transparent text-ink hover:bg-subtle'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
