@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 
 function parseCorsOrigins(raw: string | undefined): string[] {
@@ -39,8 +40,6 @@ export function resolveDefaultCsvPath(): string {
     path.resolve(process.cwd(), 'data/raw/new_nsk_gwater.csv'),
     path.resolve(process.cwd(), '../data/raw/new_nsk_gwater.csv'),
   ];
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const fs = require('fs') as typeof import('fs');
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
   }
