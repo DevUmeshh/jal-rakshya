@@ -1,67 +1,27 @@
 const express = require('express');
-const router = express.Router();
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const { parseCSV } = require('../utils/csvParser');
-const store = require('../dataStore');
-const { flushCache } = require('../controllers/waterController');
+const env = require('../config/env');
+const { requireAdminUploadToken } = require('../middleware/adminAuth');
+const { AppError } = require('../middleware/errorHandler');
+const ctrl = require('../controllers/uploadController');
 
-// On Vercel, use /tmp (read-only filesystem except /tmp); locally use data/
-const dataDir = process.env.VERCEL
-  ? '/tmp'
-  : path.join(__dirname, '../../data');
-if (!process.env.VERCEL && !fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
-
-// Configure multer for CSV upload
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, dataDir),
-  filename: (req, file, cb) => cb(null, `upload_${Date.now()}.csv`),
-});
+const router = express.Router();
 
 const upload = multer({
-  storage,
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'text/csv' || file.originalname.endsWith('.csv')) {
+  storage: multer.memoryStorage(),
+  limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const isCsv = file.mimetype === 'text/csv' ||
+      file.mimetype === 'application/vnd.ms-excel' ||
+      file.originalname.toLowerCase().endsWith('.csv');
+    if (isCsv) {
       cb(null, true);
     } else {
-      cb(new Error('Only CSV files are allowed'), false);
+      cb(new AppError(400, 'INVALID_FILE_TYPE', 'Only .csv files are allowed'), false);
     }
   },
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
 });
 
-/**
- * POST /api/upload/csv
- * Upload and ingest a CSV file into in-memory store
- */
-router.post('/csv', upload.single('csvFile'), async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'No CSV file uploaded' });
-    }
-
-    const rows = await parseCSV(req.file.path);
-
-    if (!rows.length) {
-      return res.status(400).json({ success: false, message: 'CSV file is empty or malformatted' });
-    }
-
-    // Add to in-memory store & flush stale cache
-    store.addWaterData(rows);
-    flushCache();
-    const uniqueLocations = [...new Set(rows.map((r) => r.location))];
-
-    res.json({
-      success: true,
-      message: `CSV processed: ${rows.length} records ingested`,
-      details: { totalRows: rows.length, locations: uniqueLocations.length },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
+router.post('/csv', requireAdminUploadToken, upload.single('csvFile'), ctrl.uploadCsv);
 
 module.exports = router;

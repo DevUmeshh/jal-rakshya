@@ -1,241 +1,133 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Chart as ChartJS,
   CategoryScale, LinearScale, PointElement, LineElement,
   BarElement, ArcElement, Tooltip, Legend, Filler,
 } from 'chart.js';
-import { Bar, Doughnut } from 'react-chartjs-2';
-import { FiArrowLeft, FiDownload } from 'react-icons/fi';
-import {
-  fetchWaterData, fetchPredictions, fetchLocations,
-} from '../utils/api';
+import { Doughnut, Bar } from 'react-chartjs-2';
+import { FiArrowLeft, FiDownload, FiInfo } from 'react-icons/fi';
+import { fetchWaterData, fetchPredictions } from '../utils/api';
 import { useTheme } from '../context/ThemeContext';
-import { useLocation } from '../context/LocationContext';
-import { CHART_PALETTE, chartColors, formatNumber, getScoreGrade } from '../utils/helpers';
+import { useLanguage } from '../context/LanguageContext';
+import { CHART_PALETTE, chartColors, getScoreGrade } from '../utils/helpers';
 import LoadingSpinner from '../components/LoadingSpinner';
-import toast from 'react-hot-toast';
-import { generateReport } from '../utils/pdfReport';
-
-// Advanced analytics sub-components
-import AdvancedFilterPanel from '../components/analytics/AdvancedFilterPanel';
-import DrillDownChart from '../components/analytics/DrillDownChart';
-import TrendIndicators from '../components/analytics/TrendIndicators';
-import ForecastChart from '../components/analytics/ForecastChart';
+import SnapshotBanner from '../components/SnapshotBanner';
 import RiskScoreGauge from '../components/analytics/RiskScoreGauge';
-import MultiAxisChart from '../components/analytics/MultiAxisChart';
-import LocationComparison from '../components/analytics/LocationComparison';
-import SmartInsightPanel from '../components/analytics/SmartInsightPanel';
 import DetailedIndexPanel from '../components/analytics/DetailedIndexPanel';
-import StoryMode from '../components/analytics/StoryMode';
-import OutlierAlertChart from '../components/analytics/OutlierAlertChart';
-import TimeSliderAnimation from '../components/analytics/TimeSliderAnimation';
+import ForecastChart from '../components/analytics/ForecastChart';
+import TrendIndicators from '../components/analytics/TrendIndicators';
+import { generateReport } from '../utils/pdfReport';
+import toast from 'react-hot-toast';
 
 ChartJS.register(
   CategoryScale, LinearScale, PointElement, LineElement,
   BarElement, ArcElement, Tooltip, Legend, Filler
 );
 
-// ─── DEFAULT FILTERS ────────────────────────────────────────────
-const DEFAULT_FILTERS = {
-  yearMin: 2016,
-  yearMax: 2021,
-  usageTypes: ['Agriculture', 'Industrial', 'Household'],
-  rainfallMin: 0,
-  rainfallMax: 2000,
-  selectedLocations: [],
-};
-
 export default function Analytics() {
   const { location: paramLoc } = useParams();
   const locationName = decodeURIComponent(paramLoc);
   const navigate = useNavigate();
   const { darkMode } = useTheme();
-  const { selectedLocation, selectLocation } = useLocation();
-
-  // Sync selectedLocation from URL param if not already set
-  useEffect(() => {
-    if (!selectedLocation && locationName) {
-      selectLocation(locationName);
-    }
-  }, [selectedLocation, locationName, selectLocation]);
+  const { t } = useLanguage();
   const reportRef = useRef(null);
 
   const [waterData, setWaterData] = useState([]);
-  const [predictions, setPredictions] = useState([]);
+  const [predMeta, setPredMeta] = useState({ available: false, reason: '', predictions: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [allLocationNames, setAllLocationNames] = useState([]);
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [yearBounds, setYearBounds] = useState({ min: 2016, max: 2021 });
   const [exporting, setExporting] = useState(false);
 
   const colors = chartColors(darkMode);
 
-  // ─── LOAD DATA ──────────────────────────────────────────────────
   const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [wRes, pRes, locRes] = await Promise.all([
+      const [wRes, pRes] = await Promise.all([
         fetchWaterData(locationName),
-        fetchPredictions(locationName, 5),
-        fetchLocations(),
+        fetchPredictions(locationName, 3),
       ]);
       setWaterData(wRes.data || []);
-      setPredictions(pRes.predictions || []);
-      setAllLocationNames((locRes.data || []).map((l) => l.name));
-      selectLocation(locationName);
-
-      if (wRes.data?.length) {
-        const yrs = wRes.data.map((d) => d.year);
-        const bounds = { min: Math.min(...yrs), max: Math.max(...yrs) };
-        setYearBounds(bounds);
-        setFilters((f) => ({ ...f, yearMin: bounds.min, yearMax: bounds.max }));
-      }
+      setPredMeta({
+        available: Boolean(pRes.available),
+        reason: pRes.reason || '',
+        predictions: pRes.predictions || [],
+      });
     } catch (err) {
       setError(err.message);
-      toast.error(err.message);
     } finally {
       setLoading(false);
     }
-  }, [locationName, selectLocation]);
+  }, [locationName]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
-  // ─── FILTERED DATA ─────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    return waterData.filter((d) => {
-      if (d.year < filters.yearMin || d.year > filters.yearMax) return false;
-      if (d.rainfall < filters.rainfallMin || d.rainfall > filters.rainfallMax) return false;
-      return true;
-    });
-  }, [waterData, filters]);
-
-  const years = filtered.map((d) => d.year.toString());
-  const latestData = filtered.length > 0 ? filtered[filtered.length - 1] : null;
+  const latestData = waterData.length ? waterData[waterData.length - 1] : null;
+  const hasMultiYear = waterData.length >= 3;
   const grade = latestData ? getScoreGrade(latestData.waterScore) : { grade: '–', label: '–' };
 
-  // ─── PDF EXPORT ────────────────────────────────────────────────
+  const pieData = useMemo(() => {
+    if (!latestData) return null;
+    return {
+      labels: ['Agricultural', 'Industrial', 'Household'],
+      datasets: [{
+        data: [latestData.agriculturalUsage, latestData.industrialUsage, latestData.householdUsage],
+        backgroundColor: [CHART_PALETTE[2], CHART_PALETTE[4], CHART_PALETTE[6]],
+        borderWidth: 3,
+        borderColor: darkMode ? '#1e293b' : '#fff',
+      }],
+    };
+  }, [latestData, darkMode]);
+
+  const usageBarData = useMemo(() => {
+    if (!latestData) return null;
+    return {
+      labels: ['Agricultural', 'Industrial', 'Household'],
+      datasets: [{
+        label: `Usage in Ml (${latestData.year})`,
+        data: [latestData.agriculturalUsage, latestData.industrialUsage, latestData.householdUsage],
+        backgroundColor: [CHART_PALETTE[2], CHART_PALETTE[4], CHART_PALETTE[6]],
+        borderRadius: 6,
+      }],
+    };
+  }, [latestData]);
+
   const exportPDF = async () => {
     if (!reportRef.current) return;
-    toast.loading('Generating professional report...', { id: 'pdf' });
     setExporting(true);
+    toast.loading('Generating PDF report...', { id: 'pdf' });
     try {
-      // Hide UI-only controls during capture
-      const hideEls = reportRef.current.querySelectorAll('[data-no-pdf]');
-      hideEls.forEach((el) => { el.style.display = 'none'; });
-
       await generateReport({
         locationName,
-        data: filtered,
-        predictions,
+        data: waterData,
+        predictions: predMeta.available ? predMeta.predictions : [],
         grade,
         darkMode,
         reportRef,
       });
-
-      hideEls.forEach((el) => { el.style.display = ''; });
-      toast.success('Report exported successfully!', { id: 'pdf' });
+      toast.success('PDF exported', { id: 'pdf' });
     } catch {
-      toast.error('Report export failed', { id: 'pdf' });
+      toast.error('PDF export failed', { id: 'pdf' });
     } finally {
       setExporting(false);
     }
   };
 
-  // ─── CHART OPTIONS BASE ────────────────────────────────────────
-  const baseOpts = useMemo(() => ({
-    responsive: true,
-    maintainAspectRatio: false,
-    interaction: { intersect: false, mode: 'index' },
-    plugins: {
-      legend: { labels: { color: colors.textColor, usePointStyle: true, padding: 14, font: { size: 11 } } },
-      tooltip: {
-        backgroundColor: darkMode ? '#1e293b' : '#fff',
-        titleColor: darkMode ? '#e2e8f0' : '#1e293b',
-        bodyColor: darkMode ? '#cbd5e1' : '#475569',
-        borderColor: darkMode ? '#334155' : '#e2e8f0',
-        borderWidth: 1, cornerRadius: 10, padding: 12,
-      },
-    },
-    scales: {
-      x: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
-      y: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
-    },
-    animation: { duration: 700, easing: 'easeOutQuart' },
-  }), [colors, darkMode]);
+  if (loading) return <LoadingSpinner text={t.common.loading} />;
 
-  // ─── CHART DATA ────────────────────────────────────────────────
-
-  // Usage stacked bar (filtered by usage types)
-  const usageBarData = useMemo(() => {
-    const sets = [];
-    if (filters.usageTypes.includes('Agriculture')) {
-      sets.push({ label: 'Agricultural (Ml)', data: filtered.map((d) => d.agriculturalUsage), backgroundColor: CHART_PALETTE[2] + 'cc', borderRadius: 6, borderSkipped: false });
-    }
-    if (filters.usageTypes.includes('Industrial')) {
-      sets.push({ label: 'Industrial (Ml)', data: filtered.map((d) => d.industrialUsage), backgroundColor: CHART_PALETTE[4] + 'cc', borderRadius: 6, borderSkipped: false });
-    }
-    if (filters.usageTypes.includes('Household')) {
-      sets.push({ label: 'Household (Ml)', data: filtered.map((d) => d.householdUsage), backgroundColor: CHART_PALETTE[6] + 'cc', borderRadius: 6, borderSkipped: false });
-    }
-    return { labels: years, datasets: sets };
-  }, [filtered, years, filters.usageTypes]);
-
-  // Pie: distribution
-  const pieData = useMemo(() => {
-    if (!latestData) return null;
-    const vals = [], labels = [], bgs = [];
-    if (filters.usageTypes.includes('Agriculture')) { vals.push(latestData.agriculturalUsage); labels.push('Agricultural'); bgs.push(CHART_PALETTE[2]); }
-    if (filters.usageTypes.includes('Industrial')) { vals.push(latestData.industrialUsage); labels.push('Industrial'); bgs.push(CHART_PALETTE[4]); }
-    if (filters.usageTypes.includes('Household')) { vals.push(latestData.householdUsage); labels.push('Household'); bgs.push(CHART_PALETTE[6]); }
-    return { labels, datasets: [{ data: vals, backgroundColor: bgs, borderWidth: 3, borderColor: darkMode ? '#1e293b' : '#fff', hoverOffset: 8 }] };
-  }, [latestData, filters.usageTypes, darkMode]);
-
-  // Rainfall bar with alert markers
-  const rainfallBarData = useMemo(() => {
-    const avgRain = filtered.length ? filtered.reduce((s, d) => s + d.rainfall, 0) / filtered.length : 0;
-    return {
-      labels: years,
-      datasets: [
-        {
-          label: 'Rainfall (mm)',
-          data: filtered.map((d) => d.rainfall),
-          backgroundColor: filtered.map((d) => d.rainfall < avgRain * 0.8 ? '#ef444499' : `${CHART_PALETTE[1]}cc`),
-          borderRadius: 6, borderSkipped: false,
-        },
-        {
-          label: 'Avg Rainfall',
-          data: filtered.map(() => avgRain),
-          type: 'line',
-          borderColor: '#94a3b8',
-          borderDash: [6, 3],
-          borderWidth: 2,
-          pointRadius: 0,
-          fill: false,
-        },
-      ],
-    };
-  }, [filtered, years]);
-
-  // Always allow render even without explicit selection (URL param is primary)
-  if (!selectedLocation && !locationName) return null;
-
-  if (loading) return <LoadingSpinner text="Loading advanced analytics..." />;
-
-  if (error && waterData.length === 0) {
+  if (error || !latestData) {
     return (
-      <div className="max-w-md mx-auto py-24 px-4 text-center">
-        <div className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/30 rounded-xl p-8">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">Unable to Load Analytics</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">{error}</p>
+      <div className="max-w-md mx-auto py-20 px-4 text-center">
+        <div role="alert" className="glass-card p-8">
+          <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">Unable to Load Analytics</h1>
+          <p className="text-sm text-slate-500 mb-5">{error || t.common.noData}</p>
           <div className="flex gap-2 justify-center">
-            <button onClick={loadData} className="btn-primary text-sm">Retry</button>
-            <button onClick={() => navigate('/')} className="btn-secondary text-sm">
-              <FiArrowLeft className="inline mr-1" size={13} /> Home
-            </button>
+            <button type="button" onClick={loadData} className="btn-primary text-sm">{t.common.retry}</button>
+            <button type="button" onClick={() => navigate('/')} className="btn-secondary text-sm">{t.common.backHome}</button>
           </div>
         </div>
       </div>
@@ -243,231 +135,99 @@ export default function Analytics() {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 pt-4 pb-6" ref={reportRef}>
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5"
-      >
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-5" ref={reportRef}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <button
-            onClick={() => navigate(`/dashboard/${encodeURIComponent(locationName)}`)}
-            className="text-xs text-slate-400 hover:text-primary-500 mb-1.5 flex items-center gap-1 transition-colors"
-            data-no-pdf
-          >
-            <FiArrowLeft size={12} /> Dashboard
-          </button>
-          <h1 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-white tracking-tight">
-            Analytics &mdash; {locationName}
+          <Link to={`/dashboard/${encodeURIComponent(locationName)}`} className="text-xs text-slate-500 hover:text-primary-600 inline-flex items-center gap-1 mb-1">
+            <FiArrowLeft size={12} aria-hidden="true" /> {t.common.viewDashboard}
+          </Link>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+            {t.nav.analytics} — {locationName}
           </h1>
-          <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Forecasting, insights & data analysis
+          <p className="text-xs text-slate-500 mt-0.5">
+            {waterData.length} real record(s) · {latestData.source}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" data-no-pdf>
-          <StoryMode data={filtered} predictions={predictions} locationName={locationName} />
-          <button onClick={exportPDF} disabled={exporting} className="btn-secondary flex items-center gap-1.5 text-sm">
-            <FiDownload size={13} /> {exporting ? 'Exporting...' : 'Export PDF'}
-          </button>
-        </div>
-      </motion.div>
-
-      {/* ───── TREND INDICATORS ───── */}
-      <TrendIndicators data={filtered} />
-
-      {/* ───── FILTER PANEL ───── */}
-      <div data-no-pdf>
-        <AdvancedFilterPanel
-          filters={filters}
-          onChange={setFilters}
-          allLocations={allLocationNames}
-          yearBounds={yearBounds}
-        />
+        <button type="button" onClick={exportPDF} disabled={exporting} className="btn-secondary text-xs flex items-center gap-1.5 py-2 px-3" data-no-pdf>
+          <FiDownload size={13} aria-hidden="true" /> {exporting ? 'Exporting...' : 'Export PDF'}
+        </button>
       </div>
 
-      {/* ───── ROW 1: Risk Gauge + Detailed Index ───── */}
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
-          <RiskScoreGauge score={latestData?.waterScore || 0} />
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
-          <DetailedIndexPanel data={latestData} />
-        </motion.div>
+      <SnapshotBanner />
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <RiskScoreGauge score={latestData.waterScore} />
+        <DetailedIndexPanel data={latestData} />
       </div>
 
-      {/* ───── ROW 2: Forecast + Multi-Axis ───── */}
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-          <ForecastChart data={filtered} predictions={predictions} field="groundwaterLevel" label="Water Level" unit="m" />
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}>
-          <MultiAxisChart data={filtered} />
-        </motion.div>
-      </div>
-
-      {/* ───── ROW 3: Drill-Down + Usage Bar ───── */}
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-          <DrillDownChart data={filtered} />
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}>
+      <div className="grid md:grid-cols-2 gap-4">
+        {usageBarData && (
           <div className="chart-container">
-            <h3 className="section-title flex items-center gap-2">Usage by Category & Year</h3>
-            <p className="text-[11px] text-gray-400 -mt-3 mb-3">Filtered by selected usage types</p>
-            <div className="h-[300px]">
-              <Bar data={usageBarData} options={{
-                ...baseOpts,
-                scales: {
-                  ...baseOpts.scales,
-                  y: { ...baseOpts.scales.y, title: { display: true, text: 'Megalitres (Ml)', color: colors.textColor } },
-                },
-              }} />
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ───── ROW 4: Rainfall Alerts + Pie ───── */}
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-          <div className="chart-container">
-            <h3 className="section-title flex items-center gap-2">Rainfall with Alert Markers</h3>
-            <p className="text-[11px] text-gray-400 -mt-3 mb-3">Red bars = below 80% of average (drought risk)</p>
-            <div className="h-[300px]">
-              <Bar data={rainfallBarData} options={{
-                ...baseOpts,
-                scales: {
-                  ...baseOpts.scales,
-                  y: { ...baseOpts.scales.y, title: { display: true, text: 'Rainfall (mm)', color: colors.textColor } },
-                },
-              }} />
-            </div>
-          </div>
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}>
-          {pieData && (
-            <div className="chart-container flex flex-col items-center">
-              <h3 className="section-title self-start flex items-center gap-2">Water Usage Distribution ({latestData?.year})</h3>
-              <div className="h-[300px] w-[300px]">
-                <Doughnut data={pieData} options={{
-                  responsive: true, maintainAspectRatio: false,
-                  cutout: '55%',
-                  plugins: {
-                    legend: { position: 'bottom', labels: { color: colors.textColor, padding: 15, usePointStyle: true, font: { size: 11 } } },
+            <h2 className="section-title">Sector Water Usage ({latestData.year})</h2>
+            <div className="h-[260px]">
+              <Bar
+                data={usageBarData}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { display: false } },
+                  scales: {
+                    x: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor } },
+                    y: { ticks: { color: colors.textColor }, grid: { color: colors.gridColor }, title: { display: true, text: 'Megalitres (Ml)', color: colors.textColor } },
                   },
-                  animation: { animateRotate: true, duration: 1000 },
-                }} />
-              </div>
-              {/* Center label */}
-              <div className="relative -mt-[180px] mb-[120px] text-center pointer-events-none">
-                <p className="text-2xl font-extrabold text-gray-700 dark:text-gray-200">
-                  {((latestData?.agriculturalUsage || 0) + (latestData?.industrialUsage || 0) + (latestData?.householdUsage || 0)).toFixed(0)}
-                </p>
-                <p className="text-[10px] text-gray-400">Total Ml</p>
-              </div>
+                }}
+              />
             </div>
-          )}
-        </motion.div>
+          </div>
+        )}
+
+        {pieData && (
+          <div className="chart-container flex flex-col items-center">
+            <h2 className="section-title self-start">Usage Share ({latestData.year})</h2>
+            <div className="h-[260px] w-full max-w-[280px]">
+              <Doughnut
+                data={pieData}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  cutout: '58%',
+                  plugins: {
+                    legend: { position: 'bottom', labels: { color: colors.textColor, font: { size: 11 } } },
+                  },
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* ───── ROW 5: Smart Insights ───── */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mb-4 sm:mb-6">
-        <SmartInsightPanel data={filtered} predictions={predictions} />
-      </motion.div>
-
-      {/* ───── ROW 5.5: Outlier Detection + Time Slider ───── */}
-      <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.52 }}>
-          <OutlierAlertChart data={filtered} field="groundwaterLevel" label="Water Level" unit="m" />
-        </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.54 }}>
-          <TimeSliderAnimation data={filtered} />
-        </motion.div>
-      </div>
-
-      {/* ───── ROW 6: Location Comparison ───── */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }} className="mb-4 sm:mb-6">
-        <LocationComparison currentLocation={locationName} allLocations={allLocationNames} />
-      </motion.div>
-
-      {/* ───── ROW 7: Prediction table ───── */}
-      {predictions.length > 0 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="bg-white dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/30 rounded-xl overflow-hidden mb-4 sm:mb-6">
-          <div className="px-5 pt-4 pb-2">
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 tracking-tight">Prediction Table with Confidence Intervals</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">95% confidence bands widen with forecast horizon</p>
+      {/* Honest History Gate for Trends & Forecasts */}
+      {hasMultiYear && predMeta.available ? (
+        <div className="space-y-4">
+          <TrendIndicators data={waterData} />
+          <ForecastChart data={waterData} predictions={predMeta.predictions} field="groundwaterLevel" label="Water Level" unit="m" />
+        </div>
+      ) : (
+        <section className="glass-card p-5 border-slate-200 dark:border-slate-700/60">
+          <div className="flex items-start gap-3">
+            <FiInfo size={18} className="text-primary-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Trends &amp; Forecasts Hidden (Insufficient Real History)
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                {predMeta.reason || t.common.noMultiYearNotice}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                Earlier versions invented 2016–2021 rows to draw charts. That generator has been removed so every chart shows only real recorded rows.
+              </p>
+              <Link to={`/compare?station=${encodeURIComponent(locationName)}`} className="inline-block mt-3 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                Compare with district average and nearby stations instead →
+              </Link>
+            </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-y border-slate-100 dark:border-slate-700/40 bg-slate-50/60 dark:bg-slate-900/30">
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Year</th>
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Water Level (m)</th>
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Rainfall (mm)</th>
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Depletion (%)</th>
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Trend</th>
-                  <th className="py-2.5 px-4 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Confidence</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/30">
-                {predictions.map((p, i) => {
-                  const prevLevel = i > 0 ? predictions[i - 1].groundwaterLevel : (latestData?.groundwaterLevel || 0);
-                  const trend = p.groundwaterLevel - prevLevel;
-                  const confColor = p.confidenceLevel === 'high' ? 'text-green-500 bg-green-50 dark:bg-green-900/20' : p.confidenceLevel === 'medium' ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/20' : 'text-red-500 bg-red-50 dark:bg-red-900/20';
-                  return (
-                    <tr key={p.year} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/20 transition-colors">
-                      <td className="py-2.5 px-4 font-bold text-primary-600 tabular-nums">{p.year}</td>
-                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300 tabular-nums">
-                        {formatNumber(p.groundwaterLevel, 2)}
-                        {p.groundwaterLevelCI && (
-                          <span className="text-[10px] text-slate-400 ml-1">
-                            [{formatNumber(p.groundwaterLevelCI.lower, 1)}–{formatNumber(p.groundwaterLevelCI.upper, 1)}]
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300 tabular-nums">
-                        {formatNumber(p.rainfall, 1)}
-                        {p.rainfallCI && (
-                          <span className="text-[10px] text-slate-400 ml-1">
-                            [{formatNumber(p.rainfallCI.lower, 0)}–{formatNumber(p.rainfallCI.upper, 0)}]
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300 tabular-nums">
-                        {formatNumber(p.depletionRate, 2)}
-                        {p.depletionRateCI && (
-                          <span className="text-[10px] text-slate-400 ml-1">
-                            [{formatNumber(p.depletionRateCI.lower, 1)}–{formatNumber(p.depletionRateCI.upper, 1)}]
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        <span className={`text-[11px] font-bold ${trend > 0 ? 'text-red-500' : 'text-green-500'}`}>
-                          {trend > 0 ? '+' : ''}{trend.toFixed(2)}m
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-4">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${confColor}`}>
-                          {p.confidenceLevel || 'N/A'}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-[10px] text-slate-400 px-5 py-3">
-            Predictions based on linear regression with 95% confidence intervals. Bands widen with forecast distance. Indicative only.
-          </p>
-        </motion.div>
+        </section>
       )}
-
-      {/* Footer */}
-      <div className="text-center py-4 text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 border-t border-slate-200/50 dark:border-slate-700/30">
-        JalRakshya &mdash; {locationName} &mdash; {new Date().toLocaleDateString('en-IN', { dateStyle: 'long' })}
-      </div>
     </div>
   );
 }

@@ -1,56 +1,31 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation as useRouterLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AnimatePresence, motion } from 'framer-motion';
+import { FiChevronUp } from 'react-icons/fi';
 import { LocationProvider } from './context/LocationContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import Analytics from './pages/Analytics';
-import NotFound from './pages/NotFound';
-import { FiChevronUp } from 'react-icons/fi';
+import LoadingSpinner from './components/LoadingSpinner';
 
-/* ─── Page transition wrapper ─── */
-const pageVariants = {
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
-  exit:    { opacity: 0, y: -12, transition: { duration: 0.2, ease: 'easeIn' } },
-};
+const Home = lazy(() => import('./pages/Home'));
+const MyVillage = lazy(() => import('./pages/MyVillage'));
+const Compare = lazy(() => import('./pages/Compare'));
+const PriorityList = lazy(() => import('./pages/PriorityList'));
+const RwhCalculator = lazy(() => import('./pages/RwhCalculator'));
+const DataMethod = lazy(() => import('./pages/DataMethod'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
-function PageShell({ children }) {
-  return (
-    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
-      {children}
-    </motion.div>
-  );
-}
-
-/* ─── Top loading bar shown between page navigations ─── */
-function NavigationLoader() {
-  const location = useRouterLocation();
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const t = setTimeout(() => setLoading(false), 400);
-    return () => clearTimeout(t);
-  }, [location.pathname]);
-
-  if (!loading) return null;
-  return <div className="page-loading-bar" style={{ width: '70%' }} />;
-}
-
-/* ─── Scroll to top on route change ─── */
 function ScrollToTop() {
   const { pathname } = useRouterLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
 }
 
-/* ─── Floating scroll-to-top button ─── */
 function ScrollToTopButton() {
   const [visible, setVisible] = useState(false);
 
@@ -65,58 +40,53 @@ function ScrollToTopButton() {
 
   return (
     <button
+      type="button"
       className={`scroll-to-top ${visible ? 'visible' : ''}`}
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Scroll to top"
     >
-      <FiChevronUp size={20} />
+      <FiChevronUp size={20} aria-hidden="true" />
     </button>
   );
 }
 
-/* ─── Animated routes ─── */
-function AnimatedRoutes() {
-  const location = useRouterLocation();
-  return (
-    <>
-      <ScrollToTop />
-      <NavigationLoader />
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<PageShell><Home /></PageShell>} />
-          <Route path="/dashboard/:location" element={<PageShell><Dashboard /></PageShell>} />
-          <Route path="/analytics/:location" element={<PageShell><Analytics /></PageShell>} />
-          <Route path="*" element={<PageShell><NotFound /></PageShell>} />
-        </Routes>
-      </AnimatePresence>
-    </>
-  );
-}
-
-function App() {
+export default function App() {
   return (
     <ThemeProvider>
-      <LocationProvider>
-        <Router>
-          <div className="min-h-screen transition-colors duration-300">
-            <Navbar />
-            <main className="pt-16">
-              <AnimatedRoutes />
-            </main>
-            <ScrollToTopButton />
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                className: 'glass',
-                duration: 4000,
-                style: { borderRadius: '12px', padding: '12px 16px' },
-              }}
-            />
-          </div>
-        </Router>
-      </LocationProvider>
+      <LanguageProvider>
+        <LocationProvider>
+          <Router>
+            <div className="min-h-screen transition-colors duration-300">
+              <Navbar />
+              <ScrollToTop />
+              <main id="main-content" className="pt-14">
+                <Suspense fallback={<LoadingSpinner text="Loading page..." />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/my-village" element={<MyVillage />} />
+                    <Route path="/compare" element={<Compare />} />
+                    <Route path="/priority" element={<PriorityList />} />
+                    <Route path="/calculator" element={<RwhCalculator />} />
+                    <Route path="/data-method" element={<DataMethod />} />
+                    <Route path="/dashboard/:location" element={<Dashboard />} />
+                    <Route path="/analytics/:location" element={<Analytics />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </main>
+              <ScrollToTopButton />
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  className: 'glass',
+                  duration: 3500,
+                  style: { borderRadius: '12px', padding: '12px 16px' },
+                }}
+              />
+            </div>
+          </Router>
+        </LocationProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
-
-export default App;

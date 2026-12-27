@@ -1,10 +1,11 @@
 /**
  * Vercel Serverless Function Entry Point
- * Wraps the entire Express app as a single serverless function
+ * Wraps the Express app and ensures the bundled CSV is loaded on cold starts.
  */
-const app = require('../backend/server');
+const { createApp } = require('../backend/app');
 
-// Ensure CSV data is loaded on cold start
+const app = createApp();
+
 module.exports = async (req, res) => {
   await app._ensureData();
   return app(req, res);
