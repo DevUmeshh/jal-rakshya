@@ -112,7 +112,7 @@ function generateMultiYearData(baseRow) {
 async function loadData() {
   // Works in both local dev and Vercel serverless
   // __dirname is more reliable than process.cwd() in serverless environments
-  const csvPath = path.resolve(__dirname, '..', 'new_nsk_gwater.csv');
+  const csvPath = path.resolve(__dirname, '..', 'data', 'raw', 'new_nsk_gwater.csv');
   try {
     const rows = await parseCSV(csvPath);
     console.log(`📄 Parsed ${rows.length} CSV rows from new_nsk_gwater.csv`);

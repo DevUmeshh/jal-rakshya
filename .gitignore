@@ -1,14 +1,17 @@
 # Dependencies
 node_modules/
-client/node_modules/
-server/node_modules/
+frontend/node_modules/
+backend/node_modules/
 
 # Build
-client/build/
+frontend/dist/
 
 # Environment
 .env
-server/.env
+.env.local
+frontend/.env
+frontend/.env.local
+backend/.env
 
 # Uploads
 data/upload_*
@@ -24,6 +27,4 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
-.vercel
-
 .vercel
