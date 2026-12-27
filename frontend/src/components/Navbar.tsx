@@ -3,11 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { LANGUAGES } from '../i18n/translations';
 
 export function Navbar() {
   const { darkMode, toggleDarkMode } = useTheme();
   const { lang, setLang, t } = useLanguage();
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -16,8 +18,13 @@ export function Navbar() {
     { to: '/priority', label: t.nav.priority, active: pathname === '/priority' },
     { to: '/compare', label: t.nav.compare, active: pathname === '/compare' },
     { to: '/calculator', label: t.nav.calculator, active: pathname === '/calculator' },
+    { to: '/reports', label: 'Reports', active: pathname === '/reports' },
     { to: '/data-method', label: t.nav.dataMethod, active: pathname === '/data-method' },
   ];
+
+  if (user && (user.role === 'officer' || user.role === 'admin')) {
+    items.splice(5, 0, { to: '/officer', label: 'Officer', active: pathname === '/officer' });
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-surface border-b border-line">
@@ -88,6 +95,25 @@ export function Navbar() {
               {darkMode ? <FiSun size={15} /> : <FiMoon size={15} />}
             </button>
 
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                }}
+                className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+              >
+                Sign out
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-river rounded-sm text-river hover:bg-river-tint"
+              >
+                Sign in
+              </Link>
+            )}
+
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -121,6 +147,26 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
+          {user ? (
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                setOpen(false);
+              }}
+              className="block w-full text-left px-3 py-2 text-sm font-medium rounded-sm border border-line text-ink hover:bg-subtle"
+            >
+              Sign out ({user.role})
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              onClick={() => setOpen(false)}
+              className="block px-3 py-2 text-sm font-medium rounded-sm border border-river text-river"
+            >
+              Sign in / Register
+            </Link>
+          )}
         </nav>
       )}
     </header>

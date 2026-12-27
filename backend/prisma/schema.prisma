@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  citizen
+  officer
+  admin
+}
+
+enum ReportStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String
+  passwordHash String
+  role         UserRole        @default(citizen)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  reports      CitizenReport[] @relation("SubmittedReports")
+  reviews      CitizenReport[] @relation("ReviewedReports")
+  uploads      UploadBatch[]
+  auditLogs    AuditLog[]
+}
+
+model Location {
+  id                String          @id @default(cuid())
+  name              String          @unique
+  latitude          Float
+  longitude         Float
+  hasVerifiedCoords Boolean         @default(true)
+  district          String          @default("Nashik")
+  state             String          @default("Maharashtra")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  readings          WaterReading[]
+  reports           CitizenReport[]
+
+  @@index([district, state])
+}
+
+model WaterReading {
+  id                String   @id @default(cuid())
+  locationId        String
+  year              Int
+  consumption       Float
+  perCapitaUsage    Float
+  agriculturalUsage Float
+  industrialUsage   Float
+  householdUsage    Float
+  rainfall          Float
+  depletionRate     Float
+  scarcityLevel     String
+  ph                Float
+  groundwaterLevel  Float
+  source            String
+  isDemoSnapshot    Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  location          Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, year])
+  @@index([year])
+  @@index([scarcityLevel])
+}
+
+model CitizenReport {
+  id           String       @id @default(cuid())
+  userId       String
+  locationId   String?
+  villageName  String
+  depthMeters  Float
+  observedDate DateTime
+  latitude     Float?
+  longitude    Float?
+  notes        String       @default("")
+  status       ReportStatus @default(pending)
+  officerNote  String       @default("")
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  submittedBy User      @relation("SubmittedReports", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy  User?     @relation("ReviewedReports", fields: [reviewedById], references: [id], onDelete: SetNull)
+  location    Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model UploadBatch {
+  id            String   @id @default(cuid())
+  uploadedById  String
+  fileName      String
+  totalRows     Int
+  acceptedCount Int
+  rejectedCount Int
+  committed     Boolean
+  errorSample   Json?
+  createdAt     DateTime @default(now())
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([action])
+}

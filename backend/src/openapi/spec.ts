@@ -27,7 +27,20 @@ export const openApiSpec = {
     '/water/{location}/alerts': { get: { summary: 'Threshold alerts for a station', tags: ['Water'], responses: { 200: { description: 'Alerts' }, 404: { description: 'Not found' } } } },
     '/water/{location}/predictions': { get: { summary: 'Forecast only when >= 3 real recorded years exist', tags: ['Water'], responses: { 200: { description: 'Forecast or unavailable notice' }, 404: { description: 'Not found' } } } },
     '/water/{location}/yearly-changes': { get: { summary: 'YoY changes only when >= 2 real recorded years exist', tags: ['Water'], responses: { 200: { description: 'Changes or unavailable notice' }, 404: { description: 'Not found' } } } },
-    '/upload/csv': { post: { summary: 'Protected admin CSV upload with Zod validation', tags: ['Admin'], responses: { 200: { description: 'Imported' }, 400: { description: 'Validation failed' }, 401: { description: 'Unauthorized' }, 503: { description: 'Disabled in read-only mode' } } } },
+    '/upload/csv': { post: { summary: 'Protected token CSV upload with Zod validation', tags: ['Admin'], responses: { 200: { description: 'Imported' }, 400: { description: 'Validation failed' }, 401: { description: 'Unauthorized' }, 503: { description: 'Disabled in read-only mode' } } } },
+    '/auth/register': { post: { summary: 'Create citizen account (requires DATABASE_URL & JWT_SECRET)', tags: ['Auth'], responses: { 201: { description: 'Created & signed in' }, 409: { description: 'Email in use' }, 503: { description: 'Database not configured' } } } },
+    '/auth/login': { post: { summary: 'Sign in with httpOnly session cookie + CSRF token', tags: ['Auth'], responses: { 200: { description: 'Authenticated' }, 401: { description: 'Invalid credentials' }, 503: { description: 'Database not configured' } } } },
+    '/auth/logout': { post: { summary: 'Clear session cookies (CSRF required)', tags: ['Auth'], responses: { 200: { description: 'Signed out' } } } },
+    '/auth/me': { get: { summary: 'Current authenticated user profile', tags: ['Auth'], responses: { 200: { description: 'User profile' }, 401: { description: 'Unauthenticated' } } } },
+    '/reports': {
+      post: { summary: 'Citizen submits a well water-level report (pending until officer review)', tags: ['Reports'], responses: { 201: { description: 'Created' }, 401: { description: 'Unauthenticated' }, 403: { description: 'CSRF invalid' } } },
+      get: { summary: 'Officer/admin report review queue', tags: ['Reports'], responses: { 200: { description: 'Reports list' }, 403: { description: 'Forbidden' } } },
+    },
+    '/reports/mine': { get: { summary: 'Citizen views own submitted reports and review status', tags: ['Reports'], responses: { 200: { description: 'My reports' }, 401: { description: 'Unauthenticated' } } } },
+    '/reports/{id}/review': { patch: { summary: 'Officer/admin approves or rejects a citizen report (audited)', tags: ['Reports'], responses: { 200: { description: 'Reviewed' }, 403: { description: 'Forbidden' }, 404: { description: 'Not found' } } } },
+    '/admin/import-csv': { post: { summary: 'Admin transactional CSV import into PostgreSQL with row errors & audit log', tags: ['Admin'], responses: { 200: { description: 'Committed' }, 400: { description: 'Rejected invalid rows' }, 403: { description: 'Forbidden' } } } },
+    '/admin/audit-logs': { get: { summary: 'Admin audit trail of logins, report decisions, and CSV imports', tags: ['Admin'], responses: { 200: { description: 'Audit logs' }, 403: { description: 'Forbidden' } } } },
+    '/admin/uploads': { get: { summary: 'Admin CSV upload batch history', tags: ['Admin'], responses: { 200: { description: 'Upload batches' }, 403: { description: 'Forbidden' } } } },
   },
 };
 
@@ -39,13 +52,14 @@ export function renderDocsHtml(): string {
   const sections = Object.entries(openApiSpec.paths)
     .flatMap(([routePath, methods]) =>
       Object.entries(methods).map(([method, spec]) => {
-        const statuses = Object.entries(spec.responses)
+        const s = spec as { summary: string; responses: Record<string, { description: string }> };
+        const statuses = Object.entries(s.responses)
           .map(([c, r]) => `<li><strong>${escapeHtml(c)}</strong>: ${escapeHtml(r.description)}</li>`)
           .join('');
         return `<section class="card"><div class="head"><span class="method">${escapeHtml(
           method.toUpperCase()
         )}</span><code>/api/v1${escapeHtml(routePath)}</code></div><p>${escapeHtml(
-          spec.summary
+          s.summary
         )}</p><ul>${statuses}</ul></section>`;
       })
     )

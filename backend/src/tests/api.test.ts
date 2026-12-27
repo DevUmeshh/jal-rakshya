@@ -145,4 +145,39 @@ describe('Jal-Rakshya API v1 (TypeScript)', () => {
       .set('Origin', 'https://app.example.com');
     expect(allowed.status).toBe(200);
   });
+
+  it('guards auth, citizen report, officer, and admin endpoints cleanly', async () => {
+    const prevDb = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+
+    // Without DATABASE_URL, DB-backed routes return explicit 503 DATABASE_REQUIRED
+    const regNoDb = await request(app).post('/api/v1/auth/register').send({
+      name: 'Test Citizen',
+      email: 'citizen@example.com',
+      password: 'password123',
+    });
+    expect(regNoDb.status).toBe(503);
+    expect(regNoDb.body.error.code).toBe('DATABASE_REQUIRED');
+
+    const reportsNoDb = await request(app).get('/api/v1/reports/mine');
+    expect(reportsNoDb.status).toBe(503);
+
+    // With DATABASE_URL set, unauthenticated requests are refused with 401 and logout enforces CSRF 403
+    process.env.DATABASE_URL = 'postgresql://placeholder:placeholder@localhost:5432/test';
+    const meUnauth = await request(app).get('/api/v1/auth/me');
+    expect(meUnauth.status).toBe(401);
+
+    const officerUnauth = await request(app).get('/api/v1/reports');
+    expect(officerUnauth.status).toBe(401);
+
+    const adminUnauth = await request(app).get('/api/v1/admin/audit-logs');
+    expect(adminUnauth.status).toBe(401);
+
+    const logoutNoCsrf = await request(app).post('/api/v1/auth/logout');
+    expect(logoutNoCsrf.status).toBe(403);
+    expect(logoutNoCsrf.body.error.code).toBe('CSRF_INVALID');
+
+    if (prevDb) process.env.DATABASE_URL = prevDb;
+    else delete process.env.DATABASE_URL;
+  });
 });

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import morgan from 'morgan';
@@ -14,6 +15,9 @@ import metaRoutes from './routes/metaRoutes';
 import locationRoutes from './routes/locationRoutes';
 import waterRoutes from './routes/waterRoutes';
 import uploadRoutes from './routes/uploadRoutes';
+import authRoutes from './routes/authRoutes';
+import reportRoutes from './routes/reportRoutes';
+import adminRoutes from './routes/adminRoutes';
 
 export interface JalRakshyaApp extends express.Express {
   _ensureData: () => Promise<void>;
@@ -85,6 +89,7 @@ export function createApp(): JalRakshyaApp {
     })
   );
 
+  app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
@@ -104,6 +109,9 @@ export function createApp(): JalRakshyaApp {
   // Versioned REST API (/api/v1)
   const v1 = express.Router();
   v1.use('/', metaRoutes);
+  v1.use('/auth', authRoutes);
+  v1.use('/reports', reportRoutes);
+  v1.use('/admin', adminRoutes);
   v1.use('/locations', locationRoutes);
   v1.use('/water', waterRoutes);
   v1.use('/upload', uploadRoutes);

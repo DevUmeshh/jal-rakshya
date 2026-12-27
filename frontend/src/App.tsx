@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { LoadingState } from './components/ui';
 
@@ -12,6 +13,9 @@ const PriorityPage = lazy(() => import('./pages/PriorityPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const CalculatorPage = lazy(() => import('./pages/CalculatorPage'));
 const DataMethodPage = lazy(() => import('./pages/DataMethodPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const OfficerPage = lazy(() => import('./pages/OfficerPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 const queryClient = new QueryClient({
@@ -34,36 +38,41 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <LanguageProvider>
-          <BrowserRouter>
-            <div className="min-h-screen flex flex-col bg-canvas text-ink">
-              <Navbar />
-              <main
-                id="main-content"
-                className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6"
-              >
-                <Suspense fallback={<LoadingState />}>
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/village/:name" element={<VillagePage />} />
-                    <Route path="/my-village" element={<Navigate to="/" replace />} />
-                    <Route path="/priority" element={<PriorityPage />} />
-                    <Route path="/compare" element={<ComparePage />} />
-                    <Route path="/calculator" element={<CalculatorPage />} />
-                    <Route path="/data-method" element={<DataMethodPage />} />
-                    <Route path="/dashboard/:location" element={<LegacyRedirect />} />
-                    <Route path="/analytics/:location" element={<LegacyRedirect />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Suspense>
-              </main>
-              <footer className="border-t border-line bg-surface">
-                <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <span>Jal-Rakshya — Nashik District groundwater snapshot records</span>
-                  <span>Academic decision-support project · Not an official government portal</span>
-                </div>
-              </footer>
-            </div>
-          </BrowserRouter>
+          <AuthProvider>
+            <BrowserRouter>
+              <div className="min-h-screen flex flex-col bg-canvas text-ink">
+                <Navbar />
+                <main
+                  id="main-content"
+                  className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6"
+                >
+                  <Suspense fallback={<LoadingState />}>
+                    <Routes>
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="/village/:name" element={<VillagePage />} />
+                      <Route path="/my-village" element={<Navigate to="/" replace />} />
+                      <Route path="/priority" element={<PriorityPage />} />
+                      <Route path="/compare" element={<ComparePage />} />
+                      <Route path="/calculator" element={<CalculatorPage />} />
+                      <Route path="/reports" element={<ReportsPage />} />
+                      <Route path="/officer" element={<OfficerPage />} />
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/data-method" element={<DataMethodPage />} />
+                      <Route path="/dashboard/:location" element={<LegacyRedirect />} />
+                      <Route path="/analytics/:location" element={<LegacyRedirect />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </Suspense>
+                </main>
+                <footer className="border-t border-line bg-surface">
+                  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span>Jal-Rakshya — Nashik District groundwater snapshot records</span>
+                    <span>Academic decision-support project · Not an official government portal</span>
+                  </div>
+                </footer>
+              </div>
+            </BrowserRouter>
+          </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
