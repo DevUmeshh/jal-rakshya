@@ -27,7 +27,24 @@ function optionalBoundedNumber(label: string, bounds: { min: number; max: number
   return z.preprocess((raw) => {
     if (raw === undefined || raw === null || String(raw).trim() === '') return null;
     return Number(String(raw).trim());
-  }, z.number({ message: `${label} must be a valid number` }).min(bounds.min).max(bounds.max).nullable());
+  }, z.number({ message: `${label} must be a valid number` }).refine((v) => Number.isFinite(v), { message: `${label} must be finite` }).min(bounds.min).max(bounds.max).nullable());
+}
+
+function optionalQueryNumber(label: string, bounds: { min: number; max: number }) {
+  return z.preprocess(
+    (v) => {
+      if (v === undefined || v === null) return undefined;
+      const trimmed = String(v).trim();
+      if (trimmed === '') return undefined;
+      return Number(trimmed);
+    },
+    z
+      .number({ message: `${label} must be a valid number` })
+      .refine((v) => Number.isFinite(v), { message: `${label} must be finite` })
+      .min(bounds.min)
+      .max(bounds.max)
+      .optional()
+  );
 }
 
 const scarcityTuple = VALID_SCARCITY_LEVELS as unknown as [ScarcityLevel, ...ScarcityLevel[]];
@@ -138,14 +155,8 @@ export const priorityQuerySchema = z.object({
   status: z.enum(['Safe', 'Warning', 'Critical', '']).optional().default(''),
   scarcity: z.enum(['', 'Low', 'Moderate', 'High', 'Severe', 'Extreme']).optional().default(''),
   search: z.string().max(100).optional().default(''),
-  minDepletion: z.preprocess(
-    (v) => (v === undefined || v === '' ? undefined : Number(v)),
-    z.number().min(0).max(100).optional()
-  ),
-  minDepth: z.preprocess(
-    (v) => (v === undefined || v === '' ? undefined : Number(v)),
-    z.number().min(0).max(300).optional()
-  ),
+  minDepletion: optionalQueryNumber('minDepletion', { min: 0, max: 100 }),
+  minDepth: optionalQueryNumber('minDepth', { min: 0, max: 300 }),
   sort: z
     .enum(['score_asc', 'score_desc', 'depth_desc', 'depletion_desc', 'rainfall_asc'])
     .optional()
