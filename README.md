@@ -56,7 +56,11 @@ npm run dev
 cd ../frontend
 npm run typecheck
 npm run lint
+npm run format:check
 npm run dev
+
+# End-to-end smoke tests (requires @playwright/test; defaults to http://127.0.0.1:5055)
+# E2E_BASE_URL=http://localhost:3000 npx playwright test e2e/app.spec.ts
 ```
 
 ### Connect Neon PostgreSQL & Migrate
@@ -72,5 +76,6 @@ ADMIN_EMAIL=you@example.com ADMIN_PASSWORD="use-a-strong-10+-char-password" npm 
 
 ## Documentation
 - [Architecture](docs/ARCHITECTURE.md)
+- [Audit Report](AUDIT.md)
 - [Interview Guide (25 Q&A)](docs/INTERVIEW_GUIDE.md)
 - [Progress Log](PROGRESS.md)
