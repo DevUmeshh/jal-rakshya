@@ -59,6 +59,7 @@ export const translations = {
       distance: 'Distance',
       source: 'Source',
       estimated: 'Estimate',
+      legend: 'Map legend',
       officialHeading: 'Official public portals',
       officialNote:
         'Direct links to government portals. Jal-Rakshya does not publish official advisories.',
@@ -201,6 +202,7 @@ export const translations = {
       distance: 'दूरी',
       source: 'स्रोत',
       estimated: 'अनुमान',
+      legend: 'मानचित्र संकेत',
       officialHeading: 'आधिकारिक सरकारी पोर्टल',
       officialNote: 'सरकारी पोर्टलों के सीधे लिंक। जल-रक्षा कोई आधिकारिक सूचना जारी नहीं करता।',
     },
@@ -342,6 +344,7 @@ export const translations = {
       distance: 'अंतर',
       source: 'स्रोत',
       estimated: 'अंदाज',
+      legend: 'नकाशा सूची',
       officialHeading: 'अधिकृत शासकीय पोर्टल्स',
       officialNote: 'शासकीय संकेतस्थळांच्या थेट लिंक्स. जल-रक्षा शासकीय सूचना तयार करत नाही.',
     },

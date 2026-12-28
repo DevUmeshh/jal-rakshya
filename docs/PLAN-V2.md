@@ -76,12 +76,12 @@ Landing (/) — clear purpose + single main action ("Find your village")
 - [x] **V2-02**: Validate `GET /reports?status=` with Zod, record `previousStatus` in review audit log, reject partial coords (`lat` without `lng`), sanitize CSV `originalname` & handle empty CSV cleanly
 - [x] **V2-03**: Disable `/login` submit when `!databaseConfigured` and explain why clearly
 - [x] Add backend Vitest unit/API tests covering every bug fix (`backend/src/tests/phase2.test.ts`)
-- [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
+- [x] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`) (PR #10)
 
 ### Phase 3 — Design System (`feat/phase3-design-system`)
-- [ ] Document calm water design tokens (`colors`, `typography`, `spacing`, `components`, light & dark) in `docs/DESIGN-SYSTEM.md`
-- [ ] Upgrade `frontend/src/components/ui.tsx` with reusable `DistributionBar`, `LegendBar`, `StatTile`, `SkeletonBox` and comfortable mobile tap targets (`min-h-[36px]`)
-- [ ] Ensure consistent borders, focus rings, print styles (`@media print`), and dark/light contrast
+- [x] Document calm water design tokens (`colors`, `typography`, `spacing`, `components`, light & dark) in `docs/DESIGN-SYSTEM.md`
+- [x] Upgrade `frontend/src/components/ui.tsx` with reusable `DistributionBar`, `MapLegend`, `StatTile`, `SkeletonBox` and comfortable mobile tap targets (`min-h-[36px]`)
+- [x] Ensure consistent borders, focus rings, print styles (`@media print`), and dark/light contrast
 - [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
 
 ### Phase 4 — Redesign Pages & Full EN/HI/MR i18n (`feat/phase4-redesign`)
