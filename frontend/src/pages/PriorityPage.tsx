@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FiDownload } from 'react-icons/fi';
+import { FiDownload, FiLink } from 'react-icons/fi';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -23,19 +23,36 @@ function escapeCsvCell(value: unknown): string {
 
 export default function PriorityPage() {
   const { t } = useLanguage();
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [scarcity, setScarcity] = useState('');
-  const [minDepletion, setMinDepletion] = useState('');
-  const [sort, setSort] = useState('score_asc');
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [exporting, setExporting] = useState(false);
+  const [copiedMsg, setCopiedMsg] = useState('');
+
+  const search = searchParams.get('search') || '';
+  const status = searchParams.get('status') || '';
+  const scarcity = searchParams.get('scarcity') || '';
+  const minDepletion = searchParams.get('minDepletion') || '';
+  const minDepth = searchParams.get('minDepth') || '';
+  const sort = searchParams.get('sort') || 'score_asc';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  const updateParam = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [k, v] of Object.entries(patch)) {
+      if (!v) next.delete(k);
+      else next.set(k, v);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const setPage = (nextPage: number) =>
+    updateParam({ page: nextPage > 1 ? String(nextPage) : null });
 
   const params = {
     search: search.trim() || undefined,
     status: status || undefined,
     scarcity: scarcity || undefined,
     minDepletion: minDepletion !== '' ? minDepletion : undefined,
+    minDepth: minDepth !== '' ? minDepth : undefined,
     sort,
     page,
     limit: 50,
@@ -97,13 +114,18 @@ export default function PriorityPage() {
     }
   };
 
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedMsg(t.features.linkCopied);
+      window.setTimeout(() => setCopiedMsg(''), 3000);
+    } catch {
+      setCopiedMsg(window.location.href);
+    }
+  };
+
   const reset = () => {
-    setSearch('');
-    setStatus('');
-    setScarcity('');
-    setMinDepletion('');
-    setSort('score_asc');
-    setPage(1);
+    setSearchParams({}, { replace: true });
   };
 
   return (
@@ -112,17 +134,29 @@ export default function PriorityPage() {
         title={t.priority.title}
         lead={t.priority.lead}
         actions={
-          <Button onClick={handleExport} disabled={exporting || query.isLoading}>
-            <FiDownload size={14} aria-hidden="true" />
-            {exporting ? t.common.loading : t.priority.exportCsv}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={handleCopyLink}>
+              <FiLink size={14} aria-hidden="true" />
+              {t.features.copyLink}
+            </Button>
+            <Button onClick={handleExport} disabled={exporting || query.isLoading}>
+              <FiDownload size={14} aria-hidden="true" />
+              {exporting ? t.common.loading : t.priority.exportCsv}
+            </Button>
+          </>
         }
       />
+
+      {copiedMsg && (
+        <p role="status" className="text-xs font-medium text-safe">
+          {copiedMsg}
+        </p>
+      )}
 
       <DataNotice />
 
       <section className="border border-line bg-surface rounded-sm p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
             <label htmlFor="pr-search" className="block text-xs font-semibold text-ink mb-1">
               {t.common.searchLabel}
@@ -131,10 +165,7 @@ export default function PriorityPage() {
               id="pr-search"
               type="text"
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => updateParam({ search: e.target.value || null, page: null })}
               placeholder={t.common.searchPlaceholder}
               className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
             />
@@ -146,10 +177,7 @@ export default function PriorityPage() {
             <select
               id="pr-status"
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => updateParam({ status: e.target.value || null, page: null })}
               className="w-full px-2.5 py-2 text-sm bg-canvas border border-line rounded-sm"
             >
               <option value="">{t.common.all}</option>
@@ -165,10 +193,7 @@ export default function PriorityPage() {
             <select
               id="pr-scarcity"
               value={scarcity}
-              onChange={(e) => {
-                setScarcity(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => updateParam({ scarcity: e.target.value || null, page: null })}
               className="w-full px-2.5 py-2 text-sm bg-canvas border border-line rounded-sm"
             >
               <option value="">{t.common.all}</option>
@@ -178,6 +203,21 @@ export default function PriorityPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label htmlFor="pr-depth" className="block text-xs font-semibold text-ink mb-1">
+              {t.features.minDepth}
+            </label>
+            <input
+              id="pr-depth"
+              type="number"
+              min="0"
+              max="300"
+              step="0.5"
+              value={minDepth}
+              onChange={(e) => updateParam({ minDepth: e.target.value || null, page: null })}
+              className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
+            />
           </div>
           <div>
             <label htmlFor="pr-dep" className="block text-xs font-semibold text-ink mb-1">
@@ -190,10 +230,7 @@ export default function PriorityPage() {
               max="100"
               step="0.5"
               value={minDepletion}
-              onChange={(e) => {
-                setMinDepletion(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => updateParam({ minDepletion: e.target.value || null, page: null })}
               className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
             />
           </div>
@@ -204,10 +241,12 @@ export default function PriorityPage() {
             <select
               id="pr-sort"
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) =>
+                updateParam({
+                  sort: e.target.value === 'score_asc' ? null : e.target.value,
+                  page: null,
+                })
+              }
               className="w-full px-2.5 py-2 text-sm bg-canvas border border-line rounded-sm"
             >
               <option value="score_asc">{t.sortOptions.score_asc}</option>
@@ -315,7 +354,7 @@ export default function PriorityPage() {
               <Button
                 variant="secondary"
                 disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
+                onClick={() => setPage(page - 1)}
                 className="py-1 px-3 text-xs"
               >
                 {t.table.previous}
@@ -327,7 +366,7 @@ export default function PriorityPage() {
               <Button
                 variant="secondary"
                 disabled={page >= query.data.pagination.pages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => setPage(page + 1)}
                 className="py-1 px-3 text-xs"
               >
                 {t.table.next}

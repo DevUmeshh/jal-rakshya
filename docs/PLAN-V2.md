@@ -88,13 +88,13 @@ Landing (/) — clear purpose + single main action ("Find your village")
 - [x] Landing page (`HomePage`): clear purpose + single primary CTA, compact 4-step first-time guide, proportional status distribution bar, map legend, fixed-height loading skeleton (no CLS), mobile card rows (no clipped badges)
 - [x] `VillagePage`, `PriorityPage`, `ComparePage`, `CalculatorPage`, `DataMethodPage`, `StationMap`, Footer: full EN/HI/MR translation coverage
 - [x] Explicit chart axis labels, units, legends, and plain-language summaries on `ComparePage` & `DataMethodPage`
-- [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
+- [x] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`) (PR #12)
 
 ### Phase 5 — Top 3 High-Value Features (`feat/phase5-features`)
-- [ ] **Feature #1**: Sector Demand Breakdown (`Agri / Industry / Household` stacked bar + `%` + per-capita usage) on Village page & District stats API/UI
-- [ ] **Feature #2**: Browser-saved Pinned "My Villages" (clearly labelled localStorage) + Printable Village Action Card (`window.print()`)
-- [ ] **Feature #3**: District Threshold Stress Breakdown (clickable real counts via `shared/thresholds.ts`) + URL-synced shareable filters on `/priority` (`minDepth`, `minDepletion`, `status`, `scarcity`, `search`, `sort`)
-- [ ] Add backend API tests for new threshold breakdown / sector summary & verify frontend build
+- [x] **Feature #1**: Sector Demand Breakdown (`Agri / Industry / Household` stacked bar + `%` + per-capita usage) on Village page & District stats API/UI
+- [x] **Feature #2**: Browser-saved Pinned "My Villages" (clearly labelled localStorage) + Printable Village Action Card (`window.print()`)
+- [x] **Feature #3**: District Threshold Stress Breakdown (clickable real counts via `shared/thresholds.ts`) + URL-synced shareable filters on `/priority` (`minDepth`, `minDepletion`, `status`, `scarcity`, `search`, `sort`, copy share link)
+- [x] Add backend API tests for new threshold breakdown / sector summary & verify frontend build (`backend/src/tests/phase5.test.ts`)
 - [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
 
 ### Phase 6 — Quality, Accessibility, SEO, Performance & Tests (`chore/phase6-quality`)

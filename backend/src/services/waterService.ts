@@ -1,4 +1,5 @@
 import {
+  ALERT_THRESHOLDS,
   DEFAULT_COORDS,
   HISTORY_REQUIREMENTS,
   getPublicThresholds,
@@ -151,6 +152,23 @@ export function getDistrictStats() {
     .slice(0, 5)
     .map((r) => ({ location: r.location, score: r.waterScore, status: r.status, year: r.year }));
 
+  const agriculturalUsage = Math.round(overview.reduce((s, d) => s + d.agriculturalUsage, 0));
+  const industrialUsage = Math.round(overview.reduce((s, d) => s + d.industrialUsage, 0));
+  const householdUsage = Math.round(overview.reduce((s, d) => s + d.householdUsage, 0));
+  const totalConsumption = Math.round(overview.reduce((s, d) => s + d.consumption, 0));
+  const thresholdBreakdown = {
+    deepWaterCount: overview.filter(
+      (d) => d.groundwaterLevel >= ALERT_THRESHOLDS.criticalWaterLevel
+    ).length,
+    highDepletionCount: overview.filter((d) => d.depletionRate >= ALERT_THRESHOLDS.criticalDepletion)
+      .length,
+    lowRainfallCount: overview.filter((d) => d.rainfall <= ALERT_THRESHOLDS.criticalRainfall)
+      .length,
+    phOutOfRangeCount: overview.filter(
+      (d) => d.ph < ALERT_THRESHOLDS.lowPH || d.ph > ALERT_THRESHOLDS.highPH
+    ).length,
+  };
+
   return {
     totalLocations: summary.totalLocations,
     safeCount: summary.safeCount,
@@ -161,6 +179,14 @@ export function getDistrictStats() {
     avgRainfall: averages?.rainfall ?? 0,
     avgDepletion: averages?.depletionRate ?? 0,
     avgPH: averages?.ph ?? 0,
+    sectorTotals: {
+      agriculturalUsage,
+      industrialUsage,
+      householdUsage,
+      totalConsumption,
+      avgPerCapitaUsage: averages?.perCapitaUsage ?? 0,
+    },
+    thresholdBreakdown,
     yearRange: uniqueYears.length
       ? { min: uniqueYears[0], max: uniqueYears[uniqueYears.length - 1] }
       : null,
@@ -322,6 +348,7 @@ export function getLocationSummary(locationName: string) {
     ph: latest.ph,
     scarcityLevel: latest.scarcityLevel,
     consumption: latest.consumption,
+    perCapitaUsage: latest.perCapitaUsage,
     agriculturalUsage: latest.agriculturalUsage,
     industrialUsage: latest.industrialUsage,
     householdUsage: latest.householdUsage,
