@@ -54,19 +54,33 @@ export default function DataMethodPage() {
 
       <section className="border border-line bg-surface rounded-sm p-4">
         <h2 className="text-base font-semibold text-ink mb-2">{t.dataMethod.yearsHeading}</h2>
-        <p className="text-xs text-muted mb-3">
-          Each station appears in exactly one year. Trends and forecasts are hidden until multi-year
-          real readings are loaded.
-        </p>
+        <p className="text-xs text-muted mb-3">{t.chart.yearsCaption}</p>
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={dataset.yearsDistribution}>
+            <BarChart
+              data={dataset.yearsDistribution}
+              margin={{ top: 8, right: 16, left: 8, bottom: 16 }}
+            >
               <CartesianGrid stroke={darkMode ? '#303A43' : '#DDD9D0'} vertical={false} />
               <XAxis
                 dataKey="year"
                 tick={{ fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 12 }}
+                label={{
+                  value: t.chart.yearAxis,
+                  position: 'insideBottom',
+                  offset: -10,
+                  style: { fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 11 },
+                }}
               />
-              <YAxis tick={{ fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 12 }} />
+              <YAxis
+                tick={{ fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 12 }}
+                label={{
+                  value: t.chart.stationsAxis,
+                  angle: -90,
+                  position: 'insideLeft',
+                  style: { fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 11 },
+                }}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: darkMode ? '#1C2329' : '#FFFFFF',

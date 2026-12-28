@@ -43,9 +43,9 @@ export default function ComparePage() {
 
   const diffText = (value: number, avg: number, lowerIsBetter = false) => {
     const d = +(value - avg).toFixed(2);
-    if (d === 0) return '0 (same)';
+    if (d === 0) return `0 (${t.table.same})`;
     const good = lowerIsBetter ? d < 0 : d > 0;
-    return `${d > 0 ? `+${d}` : d} (${good ? 'better' : 'worse'})`;
+    return `${d > 0 ? `+${d}` : d} (${good ? t.table.better : t.table.worse})`;
   };
 
   return (
@@ -79,12 +79,13 @@ export default function ComparePage() {
       {c && (
         <>
           <section className="border border-line bg-surface rounded-sm p-4">
-            <h2 className="text-base font-semibold text-ink mb-3">
-              {t.common.score}: {c.location.location} vs {t.compare.districtAvg} and nearby
+            <h2 className="text-base font-semibold text-ink mb-1">
+              {t.common.score}: {c.location.location} vs {t.compare.districtAvg}
             </h2>
+            <p className="text-xs text-muted mb-3">{t.chart.compareCaption}</p>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                <BarChart data={chartData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
                   <CartesianGrid stroke={darkMode ? '#303A43' : '#DDD9D0'} vertical={false} />
                   <XAxis
                     dataKey="name"
@@ -93,6 +94,12 @@ export default function ComparePage() {
                   <YAxis
                     domain={[0, 100]}
                     tick={{ fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 11 }}
+                    label={{
+                      value: t.chart.scoreAxis,
+                      angle: -90,
+                      position: 'insideLeft',
+                      style: { fill: darkMode ? '#9DA7B1' : '#525C65', fontSize: 11 },
+                    }}
                   />
                   <Tooltip
                     contentStyle={{
@@ -188,11 +195,11 @@ export default function ComparePage() {
               <table className="w-full text-sm text-left min-w-[600px]">
                 <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
                   <tr>
-                    <th className="py-2.5 px-4 font-semibold">Station</th>
+                    <th className="py-2.5 px-4 font-semibold">{t.table.station}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.distance}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.year}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.score}</th>
-                    <th className="py-2.5 px-3 font-semibold">Status</th>
+                    <th className="py-2.5 px-3 font-semibold">{t.table.status}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.depth}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.depletion}</th>
                   </tr>

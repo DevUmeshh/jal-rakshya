@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FiArrowRight, FiNavigation, FiSearch } from 'react-icons/fi';
-import type { WaterStatus } from '../../../shared/thresholds';
+import { FiArrowRight, FiChevronDown, FiChevronUp, FiNavigation, FiSearch } from 'react-icons/fi';
+import { STATUS_COLORS, type WaterStatus } from '../../../shared/thresholds';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
 import {
   Button,
   DataNotice,
+  DistributionBar,
   EmptyState,
   ErrorState,
-  LoadingState,
+  MapLegend,
+  SkeletonBox,
+  StatTile,
   StatusLabel,
 } from '../components/ui';
 
@@ -27,6 +30,25 @@ export default function HomePage() {
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [nearestCoords, setNearestCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [showGuide, setShowGuide] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('jr_guide_dismissed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleGuide = () => {
+    setShowGuide((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('jr_guide_dismissed', next ? '0' : '1');
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  };
 
   const overviewQuery = useQuery({
     queryKey: ['overview'],
@@ -116,12 +138,56 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       {/* Compact title row (no giant hero) */}
-      <div className="border-b border-line pb-4">
-        <h1 className="text-2xl sm:text-[28px] font-semibold text-ink tracking-tight leading-tight">
-          {t.home.title}
-        </h1>
-        <p className="mt-1 text-sm text-muted max-w-2xl">{t.home.lead}</p>
+      <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-ink tracking-tight leading-tight">
+            {t.home.title}
+          </h1>
+          <p className="mt-1 text-sm text-muted max-w-2xl">{t.home.lead}</p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleGuide}
+          className="inline-flex items-center gap-1 self-start sm:self-auto text-xs font-medium text-river underline min-h-[36px]"
+        >
+          {showGuide ? t.guide.hide : t.guide.show}
+          {showGuide ? (
+            <FiChevronUp size={14} aria-hidden="true" />
+          ) : (
+            <FiChevronDown size={14} aria-hidden="true" />
+          )}
+        </button>
       </div>
+
+      {/* First-time 4-step guide */}
+      {showGuide && (
+        <section
+          aria-label={t.guide.title}
+          className="border border-line bg-surface rounded-sm p-4"
+        >
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted mb-3">
+            {t.guide.title}
+          </h2>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            {[
+              { title: t.guide.step1Title, desc: t.guide.step1Desc },
+              { title: t.guide.step2Title, desc: t.guide.step2Desc },
+              { title: t.guide.step3Title, desc: t.guide.step3Desc },
+              { title: t.guide.step4Title, desc: t.guide.step4Desc },
+            ].map((step, idx) => (
+              <li key={step.title} className="flex items-start gap-2.5">
+                <span className="w-6 h-6 rounded-sm bg-river-tint text-river border border-river/30 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  {idx + 1}
+                </span>
+                <div>
+                  <p className="font-semibold text-ink">{step.title}</p>
+                  <p className="text-muted mt-0.5 leading-snug">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* Search + Use my location FIRST */}
       <section
@@ -244,7 +310,17 @@ export default function HomePage() {
 
       <DataNotice />
 
-      {isLoading && <LoadingState />}
+      {isLoading && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <SkeletonBox className="h-24" />
+            <SkeletonBox className="h-24" />
+            <SkeletonBox className="h-24" />
+            <SkeletonBox className="h-24" />
+          </div>
+          <SkeletonBox className="h-[360px] sm:h-[440px]" label={t.common.loading} />
+        </div>
+      )}
       {loadError && (
         <ErrorState
           message={loadError.message}
@@ -257,38 +333,51 @@ export default function HomePage() {
 
       {!isLoading && !loadError && stats && (
         <>
-          {/* Summary counts strip (single threshold source) */}
+          {/* Summary counts strip + proportional distribution bar */}
           <section
-            aria-label="District status counts"
-            className="grid grid-cols-2 sm:grid-cols-4 border border-line rounded-sm bg-surface divide-y sm:divide-y-0 sm:divide-x divide-line"
+            aria-label={t.table.distLabel}
+            className="border border-line rounded-sm bg-surface overflow-hidden"
           >
-            <div className="p-4 border-r sm:border-r-0 border-line">
-              <p className="text-xs text-muted">{t.home.stationsCount}</p>
-              <p className="text-2xl font-semibold text-ink tabular-nums mt-0.5">
-                {stats.totalLocations}
-              </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line">
+              <StatTile
+                label={t.home.stationsCount}
+                value={stats.totalLocations}
+                className="border-r sm:border-r-0 border-line"
+              />
+              <StatTile label={t.home.safeRange} value={stats.safeCount} tone="safe" />
+              <StatTile
+                label={t.home.warningRange}
+                value={stats.warningCount}
+                tone="warning"
+                className="border-r sm:border-r-0 border-line"
+              />
+              <StatTile label={t.home.criticalRange} value={stats.criticalCount} tone="critical" />
             </div>
-            <div className="p-4">
-              <p className="text-xs text-muted">{t.home.safeRange}</p>
-              <p className="text-2xl font-semibold text-safe tabular-nums mt-0.5">
-                {stats.safeCount}
-              </p>
-            </div>
-            <div className="p-4 border-r sm:border-r-0 border-line">
-              <p className="text-xs text-muted">{t.home.warningRange}</p>
-              <p className="text-2xl font-semibold text-warning tabular-nums mt-0.5">
-                {stats.warningCount}
-              </p>
-            </div>
-            <div className="p-4">
-              <p className="text-xs text-muted">{t.home.criticalRange}</p>
-              <p className="text-2xl font-semibold text-critical tabular-nums mt-0.5">
-                {stats.criticalCount}
-              </p>
+            <div className="px-4 py-3 border-t border-line bg-canvas/50">
+              <DistributionBar
+                ariaLabel={t.table.distLabel}
+                segments={[
+                  {
+                    label: t.status.Safe,
+                    value: stats.safeCount,
+                    color: STATUS_COLORS.Safe,
+                  },
+                  {
+                    label: t.status.Warning,
+                    value: stats.warningCount,
+                    color: STATUS_COLORS.Warning,
+                  },
+                  {
+                    label: t.status.Critical,
+                    value: stats.criticalCount,
+                    color: STATUS_COLORS.Critical,
+                  },
+                ]}
+              />
             </div>
           </section>
 
-          {/* Status filters + Map */}
+          {/* Status filters + Map + Legend */}
           <section aria-label={t.home.filterLabel} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div role="group" aria-label={t.home.filterLabel} className="flex flex-wrap gap-1.5">
@@ -298,7 +387,7 @@ export default function HomePage() {
                     type="button"
                     aria-pressed={statusFilter === btn.key}
                     onClick={() => setStatusFilter(btn.key)}
-                    className={`px-3 py-1.5 text-xs font-semibold border rounded-sm ${
+                    className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold border rounded-sm ${
                       statusFilter === btn.key
                         ? 'bg-river text-white border-river dark:text-[#14191D]'
                         : 'bg-surface text-ink border-line hover:bg-subtle'
@@ -316,36 +405,72 @@ export default function HomePage() {
             </div>
 
             {filteredStations.length > 0 ? (
-              <StationMap
-                stations={filteredStations}
-                onSelectStation={(name) => navigate(`/village/${encodeURIComponent(name)}`)}
-              />
+              <div>
+                <StationMap
+                  stations={filteredStations}
+                  onSelectStation={(name) => navigate(`/village/${encodeURIComponent(name)}`)}
+                />
+                <MapLegend />
+              </div>
             ) : (
-              <EmptyState message="No stations match the current search and status filter." />
+              <EmptyState message={t.table.noStationsMatch} />
             )}
           </section>
 
-          {/* Priority preview table */}
+          {/* Priority preview: mobile cards + desktop table */}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-ink">{t.home.tableHeading}</h2>
               <Link
                 to="/priority"
-                className="inline-flex items-center gap-1 text-sm font-medium text-river underline"
+                className="inline-flex items-center gap-1 text-sm font-medium text-river underline min-h-[36px]"
               >
                 {t.home.openPriority} <FiArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="border border-line rounded-sm bg-surface overflow-x-auto">
+            {/* Mobile stacked cards (< sm) — prevents clipped status badges */}
+            <ul className="sm:hidden border border-line rounded-sm bg-surface divide-y divide-line">
+              {(priorityQuery.data?.items ?? []).map((item) => (
+                <li key={item.location} className="p-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      to={`/village/${encodeURIComponent(item.location)}`}
+                      className="text-sm font-semibold text-river underline min-w-0 truncate"
+                    >
+                      {item.priorityRank}. {item.location}
+                    </Link>
+                    <StatusLabel status={item.status} />
+                  </div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted tabular-nums">
+                    <span>
+                      {t.common.score}: <strong className="text-ink">{item.waterScore}</strong>
+                    </span>
+                    <span>
+                      {t.common.depth}: {item.groundwaterLevel} m
+                    </span>
+                    <span>
+                      {t.common.depletion}: {item.depletionRate}%
+                    </span>
+                    <span>
+                      {t.common.rainfall}: {item.rainfall} mm
+                    </span>
+                    <span>({item.year})</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Desktop table (sm+) */}
+            <div className="hidden sm:block border border-line rounded-sm bg-surface overflow-x-auto">
               <table className="w-full text-sm text-left min-w-[680px]">
                 <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">#</th>
-                    <th className="py-2.5 px-3 font-semibold">Station</th>
+                    <th className="py-2.5 px-3 font-semibold">{t.table.station}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.year}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.score}</th>
-                    <th className="py-2.5 px-3 font-semibold">Status</th>
+                    <th className="py-2.5 px-3 font-semibold">{t.table.status}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.depth}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.depletion}</th>
                     <th className="py-2.5 px-3 font-semibold">{t.common.rainfall}</th>
