@@ -69,13 +69,13 @@ Landing (/) — clear purpose + single main action ("Find your village")
 ### Phase 1 — User Journey & Plan
 - [x] Identify real users, sitemap, user flows, and rank Phase 5 features
 - [x] Write `docs/PLAN-V2.md` and `docs/DECISIONS.md`
-- [ ] Commit, push PR, wait for CI, merge (`--no-ff`) Phase 0–1 docs branch
+- [x] Commit, push PR, wait for CI, merge (`--no-ff`) Phase 0–1 docs branch (PR #9)
 
 ### Phase 2 — Fix What Is Broken (`fix/phase2-bugfixes`)
-- [ ] **V2-01**: Add dedicated auth rate limiter (`/login`, `/register`) & HTTPS-safe `secure` cookie flag
-- [ ] **V2-02**: Validate `GET /reports?status=` with Zod, record `previousStatus` in review audit log, reject partial coords (`lat` without `lng`), sanitize CSV `originalname` & handle empty CSV cleanly
-- [ ] **V2-03**: Disable `/login` submit when `!databaseConfigured` and explain why clearly
-- [ ] Add backend Vitest unit/API tests covering every bug fix
+- [x] **V2-01**: Add dedicated auth rate limiter (`/login`, `/register`) & HTTPS-safe `secure` cookie flag
+- [x] **V2-02**: Validate `GET /reports?status=` with Zod, record `previousStatus` in review audit log, reject partial coords (`lat` without `lng`), sanitize CSV `originalname` & handle empty CSV cleanly
+- [x] **V2-03**: Disable `/login` submit when `!databaseConfigured` and explain why clearly
+- [x] Add backend Vitest unit/API tests covering every bug fix (`backend/src/tests/phase2.test.ts`)
 - [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
 
 ### Phase 3 — Design System (`feat/phase3-design-system`)
