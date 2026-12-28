@@ -81,3 +81,40 @@ html.dark .leaflet-control-attribution {
 html.dark .leaflet-control-attribution a {
   color: var(--color-river) !important;
 }
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1c242b !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: #1c242b !important;
+  }
+}

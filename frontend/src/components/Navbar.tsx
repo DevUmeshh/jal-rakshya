@@ -74,7 +74,7 @@ export function Navbar() {
                   onClick={() => setLang(l.code)}
                   aria-pressed={lang === l.code}
                   title={l.label}
-                  className={`px-2 py-1 text-xs font-semibold border-r border-line last:border-r-0 ${
+                  className={`min-h-[36px] min-w-[34px] px-2.5 py-1.5 text-xs font-semibold border-r border-line last:border-r-0 ${
                     lang === l.code
                       ? 'bg-river text-white dark:text-[#14191D]'
                       : 'bg-surface text-muted hover:text-ink hover:bg-subtle'
@@ -90,7 +90,7 @@ export function Navbar() {
               onClick={toggleDarkMode}
               aria-label={darkMode ? t.nav.light : t.nav.dark}
               aria-pressed={darkMode}
-              className="p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
             >
               {darkMode ? <FiSun size={15} /> : <FiMoon size={15} />}
             </button>
@@ -101,14 +101,14 @@ export function Navbar() {
                 onClick={() => {
                   logout();
                 }}
-                className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+                className="hidden sm:inline-flex items-center min-h-[36px] px-3 py-1.5 text-xs font-medium border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
               >
                 {t.nav.signOut}
               </button>
             ) : (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium border border-river rounded-sm text-river hover:bg-river-tint"
+                className="hidden sm:inline-flex items-center min-h-[36px] px-3 py-1.5 text-xs font-medium border border-river rounded-sm text-river hover:bg-river-tint"
               >
                 {t.nav.signIn}
               </Link>
@@ -119,7 +119,7 @@ export function Navbar() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={t.nav.menu}
-              className="md:hidden p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
+              className="md:hidden min-h-[36px] min-w-[36px] flex items-center justify-center p-2 border border-line rounded-sm bg-surface text-ink hover:bg-subtle"
             >
               {open ? <FiX size={16} /> : <FiMenu size={16} />}
             </button>
