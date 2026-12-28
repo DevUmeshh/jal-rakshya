@@ -158,7 +158,8 @@ export const translations = {
       step2Title: 'Read status and reason',
       step2Desc: 'See the Safe, Warning, or Critical label with exact depth, rain, and depletion.',
       step3Title: 'Take practical action',
-      step3Desc: 'Review 3 local steps, compare with nearby stations, or estimate rainwater storage.',
+      step3Desc:
+        'Review 3 local steps, compare with nearby stations, or estimate rainwater storage.',
       step4Title: 'Report or export',
       step4Desc: 'Print a village action sheet, export priority CSV, or submit a well reading.',
     },
