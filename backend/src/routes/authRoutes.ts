@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { getPrisma } from '../db/prisma';
 import { asyncHandler, AppError } from '../middleware/errorHandler';
@@ -14,6 +15,21 @@ import {
 
 const router = Router();
 
+const authAttemptLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts. Please try again in 15 minutes.',
+    error: {
+      code: 'AUTH_RATE_LIMITED',
+      message: 'Too many authentication attempts. Please try again in 15 minutes.',
+    },
+  },
+});
+
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Name is required').max(80),
   email: z.string().trim().toLowerCase().email('Valid email is required'),
@@ -27,6 +43,7 @@ const loginSchema = z.object({
 
 router.post(
   '/register',
+  authAttemptLimiter,
   requireDatabase,
   asyncHandler(async (req, res) => {
     const parsed = registerSchema.safeParse(req.body);
@@ -60,13 +77,14 @@ router.post(
     });
 
     const token = signSessionToken(user);
-    const csrfToken = setAuthCookies(res, token);
+    const csrfToken = setAuthCookies(res, token, req);
     res.status(201).json({ success: true, user, csrfToken });
   })
 );
 
 router.post(
   '/login',
+  authAttemptLimiter,
   requireDatabase,
   asyncHandler(async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
@@ -81,13 +99,13 @@ router.post(
 
     const user = { id: found.id, email: found.email, name: found.name, role: found.role };
     const token = signSessionToken(user);
-    const csrfToken = setAuthCookies(res, token);
+    const csrfToken = setAuthCookies(res, token, req);
     res.json({ success: true, user, csrfToken });
   })
 );
 
-router.post('/logout', verifyCsrf, (_req, res) => {
-  clearAuthCookies(res);
+router.post('/logout', verifyCsrf, (req, res) => {
+  clearAuthCookies(res, req);
   res.json({ success: true, message: 'Signed out.' });
 });
 

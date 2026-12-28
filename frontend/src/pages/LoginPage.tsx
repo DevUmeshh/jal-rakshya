@@ -89,6 +89,7 @@ export default function LoginPage() {
 
       <form
         onSubmit={handleSubmit}
+        aria-disabled={!databaseConfigured}
         className="border border-line bg-surface rounded-sm p-5 space-y-4"
       >
         {mode === 'register' && (
@@ -101,9 +102,10 @@ export default function LoginPage() {
               type="text"
               required
               minLength={2}
+              disabled={!databaseConfigured || submitting}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
+              className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
             />
           </div>
         )}
@@ -116,9 +118,10 @@ export default function LoginPage() {
             id="auth-email"
             type="email"
             required
+            disabled={!databaseConfigured || submitting}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
+            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
           />
         </div>
 
@@ -131,9 +134,10 @@ export default function LoginPage() {
             type="password"
             required
             minLength={mode === 'register' ? 8 : 1}
+            disabled={!databaseConfigured || submitting}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm"
+            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
           />
         </div>
 
@@ -143,7 +147,7 @@ export default function LoginPage() {
           </p>
         )}
 
-        <Button type="submit" disabled={submitting} className="w-full">
+        <Button type="submit" disabled={!databaseConfigured || submitting} className="w-full">
           {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create citizen account'}
         </Button>
       </form>
