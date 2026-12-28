@@ -47,6 +47,19 @@ export interface DistrictStats extends StatusSummary {
   avgRainfall: number;
   avgDepletion: number;
   avgPH: number;
+  sectorTotals?: {
+    agriculturalUsage: number;
+    industrialUsage: number;
+    householdUsage: number;
+    totalConsumption: number;
+    avgPerCapitaUsage: number;
+  };
+  thresholdBreakdown?: {
+    deepWaterCount: number;
+    highDepletionCount: number;
+    lowRainfallCount: number;
+    phOutOfRangeCount: number;
+  };
   yearRange: { min: number; max: number } | null;
   trendAvailable: boolean;
   multiYearLocations: number;
@@ -80,6 +93,7 @@ export interface StationSummary {
   ph: number;
   scarcityLevel: ScarcityLevel;
   consumption: number;
+  perCapitaUsage: number;
   agriculturalUsage: number;
   industrialUsage: number;
   householdUsage: number;

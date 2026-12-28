@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FiArrowRight, FiChevronDown, FiChevronUp, FiNavigation, FiSearch } from 'react-icons/fi';
-import { STATUS_COLORS, type WaterStatus } from '../../../shared/thresholds';
+import {
+  FiArrowRight,
+  FiBookmark,
+  FiChevronDown,
+  FiChevronUp,
+  FiNavigation,
+  FiSearch,
+  FiX,
+} from 'react-icons/fi';
+import { ALERT_THRESHOLDS, STATUS_COLORS, type WaterStatus } from '../../../shared/thresholds';
 import { api } from '../lib/api';
+import { getPinnedVillages, removePinnedVillage } from '../lib/pinnedVillages';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
 import {
@@ -30,6 +39,7 @@ export default function HomePage() {
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [nearestCoords, setNearestCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [pinned, setPinned] = useState<string[]>(() => getPinnedVillages());
   const [showGuide, setShowGuide] = useState<boolean>(() => {
     try {
       return localStorage.getItem('jr_guide_dismissed') !== '1';
@@ -310,6 +320,45 @@ export default function HomePage() {
 
       <DataNotice />
 
+      {/* Pinned villages (browser-saved, no login needed) */}
+      {pinned.length > 0 && (
+        <section
+          aria-label={t.features.pinnedHeading}
+          className="border border-line bg-surface rounded-sm p-4 space-y-2"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink inline-flex items-center gap-1.5">
+              <FiBookmark size={14} className="text-river" aria-hidden="true" />
+              {t.features.pinnedHeading}
+            </h2>
+            <span className="text-xs text-muted">{t.features.pinnedNote}</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {pinned.map((name) => (
+              <span
+                key={name}
+                className="inline-flex items-center border border-line rounded-sm bg-canvas overflow-hidden"
+              >
+                <Link
+                  to={`/village/${encodeURIComponent(name)}`}
+                  className="px-3 py-1.5 text-xs font-medium text-river underline min-h-[32px] inline-flex items-center"
+                >
+                  {name}
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${t.features.remove} ${name}`}
+                  onClick={() => setPinned(removePinnedVillage(name))}
+                  className="px-2 py-1.5 text-muted hover:text-critical hover:bg-subtle border-l border-line min-h-[32px]"
+                >
+                  <FiX size={12} aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
       {isLoading && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -376,6 +425,90 @@ export default function HomePage() {
               />
             </div>
           </section>
+
+          {/* District threshold stress breakdown + sector demand */}
+          {stats.thresholdBreakdown && (
+            <section className="grid lg:grid-cols-2 gap-4">
+              <div className="border border-line rounded-sm bg-surface p-4 space-y-3">
+                <div>
+                  <h2 className="text-base font-semibold text-ink">{t.features.stressHeading}</h2>
+                  <p className="text-xs text-muted mt-0.5">{t.features.stressSub}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    {
+                      label: t.features.deepWater,
+                      count: stats.thresholdBreakdown.deepWaterCount,
+                      href: `/priority?minDepth=${ALERT_THRESHOLDS.criticalWaterLevel}&sort=depth_desc`,
+                    },
+                    {
+                      label: t.features.highDepletion,
+                      count: stats.thresholdBreakdown.highDepletionCount,
+                      href: `/priority?minDepletion=${ALERT_THRESHOLDS.criticalDepletion}&sort=depletion_desc`,
+                    },
+                    {
+                      label: t.features.lowRainfall,
+                      count: stats.thresholdBreakdown.lowRainfallCount,
+                      href: '/priority?sort=rainfall_asc',
+                    },
+                    {
+                      label: t.features.phBand,
+                      count: stats.thresholdBreakdown.phOutOfRangeCount,
+                      href: '/priority',
+                    },
+                  ].map((item) => (
+                    <Link
+                      key={item.label}
+                      to={item.href}
+                      className="border border-line rounded-sm p-3 bg-canvas hover:bg-subtle transition-colors"
+                    >
+                      <p className="text-xs text-muted">{item.label}</p>
+                      <p className="text-lg font-semibold text-ink tabular-nums mt-0.5">
+                        {item.count}{' '}
+                        <span className="text-xs font-normal text-muted">
+                          {t.features.stationsSuffix}
+                        </span>
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {stats.sectorTotals && (
+                <div className="border border-line rounded-sm bg-surface p-4 space-y-3 flex flex-col justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold text-ink">{t.features.sectorHeading}</h2>
+                    <p className="text-xs text-muted mt-0.5 tabular-nums">
+                      {t.features.perCapita}:{' '}
+                      <strong className="text-ink">{stats.sectorTotals.avgPerCapitaUsage}</strong>{' '}
+                      l/d avg
+                    </p>
+                  </div>
+                  <DistributionBar
+                    ariaLabel={t.features.sectorHeading}
+                    unit="Ml"
+                    segments={[
+                      {
+                        label: t.features.agri,
+                        value: stats.sectorTotals.agriculturalUsage,
+                        color: '#1B4965',
+                      },
+                      {
+                        label: t.features.industry,
+                        value: stats.sectorTotals.industrialUsage,
+                        color: '#525C65',
+                      },
+                      {
+                        label: t.features.household,
+                        value: stats.sectorTotals.householdUsage,
+                        color: '#6BA4C8',
+                      },
+                    ]}
+                  />
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Status filters + Map + Legend */}
           <section aria-label={t.home.filterLabel} className="space-y-2">

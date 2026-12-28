@@ -1,16 +1,27 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiBookmark, FiPrinter } from 'react-icons/fi';
 import { api } from '../lib/api';
+import { isVillagePinned, togglePinnedVillage } from '../lib/pinnedVillages';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
-import { DataNotice, ErrorState, LoadingState, MapLegend, StatusLabel } from '../components/ui';
+import {
+  Button,
+  DataNotice,
+  DistributionBar,
+  ErrorState,
+  LoadingState,
+  MapLegend,
+  StatusLabel,
+} from '../components/ui';
 import type { StationOverview } from '../types/api';
 
 export default function VillagePage() {
   const { name = '' } = useParams();
   const stationName = decodeURIComponent(name);
   const { t } = useLanguage();
+  const [pinned, setPinned] = useState<boolean>(() => isVillagePinned(stationName));
 
   const summaryQuery = useQuery({
     queryKey: ['station-summary', stationName],
@@ -51,7 +62,7 @@ export default function VillagePage() {
     depletionRate: s.depletionRate,
     ph: s.ph,
     consumption: s.consumption,
-    perCapitaUsage: 0,
+    perCapitaUsage: s.perCapitaUsage,
     agriculturalUsage: s.agriculturalUsage,
     industrialUsage: s.industrialUsage,
     householdUsage: s.householdUsage,
@@ -63,7 +74,14 @@ export default function VillagePage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/" className="inline-flex items-center gap-1 text-sm text-river underline mb-2">
+        <p className="print-only text-xs text-muted mb-2">
+          Jal-Rakshya · {t.features.printedOn}: {new Date().toLocaleDateString()} ·{' '}
+          {t.common.snapshotNoticeBody}
+        </p>
+        <Link
+          to="/"
+          className="no-print inline-flex items-center gap-1 text-sm text-river underline mb-2 min-h-[36px]"
+        >
           <FiArrowLeft size={14} aria-hidden="true" /> {t.common.backToMap}
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
@@ -76,16 +94,31 @@ export default function VillagePage() {
               <strong className="text-ink tabular-nums">{s.year}</strong>
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="no-print flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              aria-pressed={pinned}
+              onClick={() => {
+                togglePinnedVillage(s.location);
+                setPinned(isVillagePinned(s.location));
+              }}
+            >
+              <FiBookmark size={14} aria-hidden="true" />
+              {pinned ? t.features.pinned : t.features.pin}
+            </Button>
+            <Button variant="secondary" onClick={() => window.print()}>
+              <FiPrinter size={14} aria-hidden="true" />
+              {t.features.printCard}
+            </Button>
             <Link
               to={`/compare?station=${encodeURIComponent(s.location)}`}
-              className="px-3 py-2 text-sm font-medium border border-line rounded-sm bg-surface hover:bg-subtle text-ink"
+              className="inline-flex items-center min-h-[36px] px-3 py-2 text-sm font-medium border border-line rounded-sm bg-surface hover:bg-subtle text-ink"
             >
               {t.village.compareLink}
             </Link>
             <Link
               to={`/calculator?station=${encodeURIComponent(s.location)}`}
-              className="px-3 py-2 text-sm font-medium border border-river rounded-sm bg-river text-white hover:bg-river-hover dark:text-[#14191D]"
+              className="inline-flex items-center min-h-[36px] px-3 py-2 text-sm font-medium border border-river rounded-sm bg-river text-white hover:bg-river-hover dark:text-[#14191D]"
             >
               {t.village.calcLink}
             </Link>
@@ -196,6 +229,26 @@ export default function VillagePage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Sector demand breakdown */}
+      <section className="border border-line bg-surface rounded-sm p-5 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold text-ink">{t.features.sectorHeading}</h2>
+          <span className="text-xs text-muted tabular-nums">
+            {t.features.perCapita}: <strong className="text-ink">{s.perCapitaUsage}</strong> l/d ·
+            Total: <strong className="text-ink">{s.consumption} Ml</strong>
+          </span>
+        </div>
+        <DistributionBar
+          ariaLabel={t.features.sectorHeading}
+          unit="Ml"
+          segments={[
+            { label: t.features.agri, value: s.agriculturalUsage, color: '#1B4965' },
+            { label: t.features.industry, value: s.industrialUsage, color: '#525C65' },
+            { label: t.features.household, value: s.householdUsage, color: '#6BA4C8' },
+          ]}
+        />
       </section>
 
       {/* Honest trends/forecasts gate */}
