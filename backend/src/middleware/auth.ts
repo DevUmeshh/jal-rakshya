@@ -44,8 +44,12 @@ export function signSessionToken(user: AuthUser): string {
   );
 }
 
-export function setAuthCookies(res: Response, token: string): string {
-  const secure = process.env.NODE_ENV === 'production' && Boolean(process.env.VERCEL);
+export function setAuthCookies(res: Response, token: string, req?: Request): string {
+  const secure =
+    process.env.NODE_ENV === 'production' &&
+    (Boolean(process.env.VERCEL) ||
+      process.env.FORCE_SECURE_COOKIES === 'true' ||
+      Boolean(req?.secure));
   const csrfToken = crypto.randomBytes(24).toString('hex');
 
   res.cookie(AUTH_COOKIE, token, {
@@ -65,9 +69,14 @@ export function setAuthCookies(res: Response, token: string): string {
   return csrfToken;
 }
 
-export function clearAuthCookies(res: Response): void {
-  res.clearCookie(AUTH_COOKIE, { path: '/' });
-  res.clearCookie(CSRF_COOKIE, { path: '/' });
+export function clearAuthCookies(res: Response, req?: Request): void {
+  const secure =
+    process.env.NODE_ENV === 'production' &&
+    (Boolean(process.env.VERCEL) ||
+      process.env.FORCE_SECURE_COOKIES === 'true' ||
+      Boolean(req?.secure));
+  res.clearCookie(AUTH_COOKIE, { path: '/', httpOnly: true, sameSite: 'lax', secure });
+  res.clearCookie(CSRF_COOKIE, { path: '/', httpOnly: false, sameSite: 'lax', secure });
 }
 
 export function requireDatabase(_req: Request, _res: Response, next: NextFunction): void {
