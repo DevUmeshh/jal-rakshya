@@ -1,3 +1,4 @@
+import path from 'path';
 import { Router } from 'express';
 import multer from 'multer';
 import { DEFAULT_COORDS } from '../../../shared/thresholds';
@@ -9,11 +10,22 @@ import { requireAuth, requireDatabase, requireRole, verifyCsrf } from '../middle
 
 const router = Router();
 
+/** Strip path traversal, control chars, and overly long file names before storage/audit. */
+export function sanitizeFileName(raw: string): string {
+  const base = path.basename(raw || 'upload.csv');
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
+  return (cleaned || 'upload.csv').slice(0, 120);
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1 },
   fileFilter: (_req, file, cb) => {
-    if (file.originalname.toLowerCase().endsWith('.csv')) cb(null, true);
+    const validMime =
+      file.mimetype === 'text/csv' ||
+      file.mimetype === 'application/vnd.ms-excel' ||
+      file.mimetype === 'application/octet-stream';
+    if (file.originalname.toLowerCase().endsWith('.csv') && validMime) cb(null, true);
     else cb(new AppError(400, 'INVALID_FILE_TYPE', 'Only .csv files are allowed'));
   },
 });
@@ -63,8 +75,9 @@ router.post(
     }
 
     const prisma = getPrisma()!;
-    const parsed = await parseCsvBuffer(req.file.buffer, req.file.originalname);
-    const shouldCommit = parsed.valid.length > 0 && parsed.rejected.length === 0;
+    const safeFileName = sanitizeFileName(req.file.originalname);
+    const parsed = await parseCsvBuffer(req.file.buffer, safeFileName);
+    const shouldCommit = parsed.totalRows > 0 && parsed.valid.length > 0 && parsed.rejected.length === 0;
 
     if (shouldCommit) {
       await prisma.$transaction(async (tx) => {
@@ -96,7 +109,7 @@ router.post(
               scarcityLevel: row.scarcityLevel,
               ph: row.ph,
               groundwaterLevel: row.groundwaterLevel,
-              source: req.file!.originalname,
+              source: safeFileName,
               isDemoSnapshot: false,
             },
             create: {
@@ -112,7 +125,7 @@ router.post(
               scarcityLevel: row.scarcityLevel,
               ph: row.ph,
               groundwaterLevel: row.groundwaterLevel,
-              source: req.file!.originalname,
+              source: safeFileName,
               isDemoSnapshot: false,
             },
           });
@@ -123,12 +136,15 @@ router.post(
     const batch = await prisma.uploadBatch.create({
       data: {
         uploadedById: req.user!.id,
-        fileName: req.file.originalname,
+        fileName: safeFileName,
         totalRows: parsed.totalRows,
         acceptedCount: shouldCommit ? parsed.valid.length : 0,
         rejectedCount: parsed.rejected.length,
         committed: shouldCommit,
-        errorSample: parsed.rejected.slice(0, 50),
+        errorSample:
+          parsed.totalRows === 0
+            ? [{ row: 1, errors: ['CSV file is empty or contains no data rows'] }]
+            : parsed.rejected.slice(0, 50),
       },
     });
 
@@ -147,16 +163,23 @@ router.post(
     });
 
     if (!shouldCommit) {
+      const errorList =
+        parsed.totalRows === 0
+          ? [{ row: 1, errors: ['CSV file is empty or contains no data rows'] }]
+          : parsed.rejected.slice(0, 50);
       res.status(400).json({
         success: false,
-        message: `Import rejected: ${parsed.rejected.length} invalid row(s). Nothing was committed.`,
+        message:
+          parsed.totalRows === 0
+            ? 'Import rejected: CSV file contains no data rows.'
+            : `Import rejected: ${parsed.rejected.length} invalid row(s). Nothing was committed.`,
         report: {
           batchId: batch.id,
           totalRows: parsed.totalRows,
           acceptedCount: 0,
           rejectedCount: parsed.rejected.length,
           committed: false,
-          errors: parsed.rejected.slice(0, 50),
+          errors: errorList,
         },
       });
       return;

@@ -7,23 +7,35 @@ import { requireAuth, requireDatabase, requireRole, verifyCsrf } from '../middle
 
 const router = Router();
 
-const createReportSchema = z.object({
-  villageName: z.string().trim().min(2, 'Village name is required').max(120),
-  depthMeters: z.coerce
-    .number()
-    .finite()
-    .min(VALIDATION_BOUNDS.groundwaterLevel.min, 'Depth must be >= 0 m')
-    .max(VALIDATION_BOUNDS.groundwaterLevel.max, 'Depth must be <= 300 m'),
-  observedDate: z.string().refine((s) => {
-    const ms = Date.parse(s);
-    if (Number.isNaN(ms)) return false;
-    const minMs = Date.UTC(1950, 0, 1);
-    const maxMs = Date.now() + 24 * 60 * 60 * 1000;
-    return ms >= minMs && ms <= maxMs;
-  }, 'Observed date must be between 1950-01-01 and today'),
-  latitude: z.coerce.number().min(-90).max(90).optional(),
-  longitude: z.coerce.number().min(-180).max(180).optional(),
-  notes: z.string().trim().max(500).optional().default(''),
+export const createReportSchema = z
+  .object({
+    villageName: z.string().trim().min(2, 'Village name is required').max(120),
+    depthMeters: z.coerce
+      .number()
+      .finite()
+      .min(VALIDATION_BOUNDS.groundwaterLevel.min, 'Depth must be >= 0 m')
+      .max(VALIDATION_BOUNDS.groundwaterLevel.max, 'Depth must be <= 300 m'),
+    observedDate: z.string().refine((s) => {
+      const ms = Date.parse(s);
+      if (Number.isNaN(ms)) return false;
+      const minMs = Date.UTC(1950, 0, 1);
+      const maxMs = Date.now() + 24 * 60 * 60 * 1000;
+      return ms >= minMs && ms <= maxMs;
+    }, 'Observed date must be between 1950-01-01 and today'),
+    latitude: z.coerce.number().min(-90).max(90).optional(),
+    longitude: z.coerce.number().min(-180).max(180).optional(),
+    notes: z.string().trim().max(500).optional().default(''),
+  })
+  .refine(
+    (data) => (data.latitude === undefined) === (data.longitude === undefined),
+    {
+      message: 'Provide both latitude and longitude together, or omit both.',
+      path: ['latitude'],
+    }
+  );
+
+export const reportListQuerySchema = z.object({
+  status: z.enum(['', 'pending', 'approved', 'rejected']).optional().default(''),
 });
 
 const reviewSchema = z.object({
@@ -99,11 +111,16 @@ router.get(
   requireAuth,
   requireRole('officer', 'admin'),
   asyncHandler(async (req, res) => {
-    const statusParam = typeof req.query.status === 'string' ? req.query.status : '';
-    const validStatus =
-      statusParam === 'pending' || statusParam === 'approved' || statusParam === 'rejected'
-        ? statusParam
-        : undefined;
+    const parsedQuery = reportListQuerySchema.safeParse(req.query);
+    if (!parsedQuery.success) {
+      throw new AppError(
+        400,
+        'INVALID_QUERY',
+        'Invalid report status filter. Use pending, approved, or rejected.',
+        parsedQuery.error.issues
+      );
+    }
+    const validStatus = parsedQuery.data.status || undefined;
 
     const prisma = getPrisma()!;
     const reports = await prisma.citizenReport.findMany({
@@ -153,7 +170,12 @@ router.patch(
         action: `report.${parsed.data.status}`,
         entityType: 'CitizenReport',
         entityId: updated.id,
-        details: { villageName: updated.villageName, officerNote: parsed.data.officerNote },
+        details: {
+          villageName: updated.villageName,
+          previousStatus: existing.status,
+          newStatus: updated.status,
+          officerNote: parsed.data.officerNote,
+        },
       },
     });
 
