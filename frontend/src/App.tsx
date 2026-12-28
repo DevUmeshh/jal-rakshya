@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -33,6 +33,40 @@ function LegacyRedirect() {
   return <Navigate to={`/village/${encodeURIComponent(decodeURIComponent(location))}`} replace />;
 }
 
+function RouteTitleManager() {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+
+  useEffect(() => {
+    let pageTitle = t.home.title;
+    if (pathname.startsWith('/village/')) {
+      const name = decodeURIComponent(pathname.replace('/village/', ''));
+      pageTitle = `${name} — ${t.brand}`;
+    } else if (pathname === '/priority') {
+      pageTitle = `${t.priority.title} — ${t.brand}`;
+    } else if (pathname === '/compare') {
+      pageTitle = `${t.compare.title} — ${t.brand}`;
+    } else if (pathname === '/calculator') {
+      pageTitle = `${t.calculator.title} — ${t.brand}`;
+    } else if (pathname === '/data-method') {
+      pageTitle = `${t.dataMethod.title} — ${t.brand}`;
+    } else if (pathname === '/reports') {
+      pageTitle = `${t.nav.reports} — ${t.brand}`;
+    } else if (pathname === '/officer') {
+      pageTitle = `${t.nav.officer} — ${t.brand}`;
+    } else if (pathname === '/login') {
+      pageTitle = `${t.nav.signIn} — ${t.brand}`;
+    } else if (pathname === '/') {
+      pageTitle = `${t.brand} — ${t.home.title}`;
+    } else {
+      pageTitle = `${t.notFound.title} — ${t.brand}`;
+    }
+    document.title = pageTitle;
+  }, [pathname, t]);
+
+  return null;
+}
+
 function Footer() {
   const { t } = useLanguage();
   return (
@@ -52,6 +86,7 @@ export function App() {
         <LanguageProvider>
           <AuthProvider>
             <BrowserRouter>
+              <RouteTitleManager />
               <div className="min-h-screen flex flex-col bg-canvas text-ink">
                 <Navbar />
                 <main

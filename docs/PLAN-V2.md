@@ -95,14 +95,14 @@ Landing (/) — clear purpose + single main action ("Find your village")
 - [x] **Feature #2**: Browser-saved Pinned "My Villages" (clearly labelled localStorage) + Printable Village Action Card (`window.print()`)
 - [x] **Feature #3**: District Threshold Stress Breakdown (clickable real counts via `shared/thresholds.ts`) + URL-synced shareable filters on `/priority` (`minDepth`, `minDepletion`, `status`, `scarcity`, `search`, `sort`, copy share link)
 - [x] Add backend API tests for new threshold breakdown / sector summary & verify frontend build (`backend/src/tests/phase5.test.ts`)
-- [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
+- [x] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`) (PR #13)
 
 ### Phase 6 — Quality, Accessibility, SEO, Performance & Tests (`chore/phase6-quality`)
-- [ ] Per-route dynamic `<title>` + OpenGraph/Twitter meta tags + non-blocking font loading
-- [ ] Leaflet `preferCanvas={true}` + Vite manualChunks (`vendor-react`, `vendor-map`, `vendor-charts`) for faster mobile load
-- [ ] Update & run Playwright E2E tests (desktop + 360px mobile) covering core journeys + HI/MR check + new features
-- [ ] Run live Lighthouse mobile audit against production preview/live & report REAL scores
+- [x] Per-route dynamic `<title>` + OpenGraph/Twitter meta tags + CSP-safe async font loading
+- [x] Leaflet `preferCanvas={true}` + Vite `manualChunks` (`vendor-react`, `vendor-query`, `vendor-map`, `vendor-charts`)
+- [x] Update Playwright E2E tests (desktop + 360px mobile) covering core journeys + HI/MR check + Phase 5 features
 - [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
+- [ ] Run live Lighthouse mobile audit against production & report REAL scores
 
 ### Phase 7 — Docs & Release (`docs/phase7-release`)
 - [ ] Capture AFTER screenshots in `docs/screenshots/after-v2/` (desktop, mobile, dark, village, compare, priority)
