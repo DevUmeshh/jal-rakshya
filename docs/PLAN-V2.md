@@ -101,11 +101,11 @@ Landing (/) — clear purpose + single main action ("Find your village")
 - [x] Per-route dynamic `<title>` + OpenGraph/Twitter meta tags + CSP-safe async font loading
 - [x] Leaflet `preferCanvas={true}` + Vite `manualChunks` (`vendor-react`, `vendor-query`, `vendor-map`, `vendor-charts`)
 - [x] Update Playwright E2E tests (desktop + 360px mobile) covering core journeys + HI/MR check + Phase 5 features
-- [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
-- [ ] Run live Lighthouse mobile audit against production & report REAL scores
+- [x] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`) (PR #14)
+- [x] Run live Lighthouse mobile audit against production & report REAL scores (`Perf 77 / A11y 100 / BP 100 / SEO 100`)
 
 ### Phase 7 — Docs & Release (`docs/phase7-release`)
-- [ ] Capture AFTER screenshots in `docs/screenshots/after-v2/` (desktop, mobile, dark, village, compare, priority)
-- [ ] Update `README.md` with real before/after notes, architecture, setup, usage guide, and honest limitations
-- [ ] Final production verification on `https://jalrakshya.vercel.app`
-- [ ] Final report with PR links, test/Lighthouse results, what failed/remains, and before/after screenshots
+- [x] Capture AFTER screenshots in `docs/screenshots/after-v2/` (desktop, mobile, tablet, dark, village, compare, priority)
+- [x] Update `README.md` with real before/after notes, architecture, setup, usage guide, Lighthouse scores, and honest limitations
+- [x] Final production verification on `https://jalrakshya.vercel.app`
+- [ ] Merge final docs PR & deliver report with PR links, test/Lighthouse results, what remains, and before/after screenshots
