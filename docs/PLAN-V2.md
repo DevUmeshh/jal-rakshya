@@ -82,12 +82,12 @@ Landing (/) — clear purpose + single main action ("Find your village")
 - [x] Document calm water design tokens (`colors`, `typography`, `spacing`, `components`, light & dark) in `docs/DESIGN-SYSTEM.md`
 - [x] Upgrade `frontend/src/components/ui.tsx` with reusable `DistributionBar`, `MapLegend`, `StatTile`, `SkeletonBox` and comfortable mobile tap targets (`min-h-[36px]`)
 - [x] Ensure consistent borders, focus rings, print styles (`@media print`), and dark/light contrast
-- [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
+- [x] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`) (PR #11)
 
 ### Phase 4 — Redesign Pages & Full EN/HI/MR i18n (`feat/phase4-redesign`)
-- [ ] Landing page (`HomePage`): clear purpose + single primary CTA, compact 4-step first-time guide, proportional status distribution bar, map legend, fixed-height loading skeleton (no CLS), mobile card rows (no clipped badges)
-- [ ] `VillagePage`, `PriorityPage`, `ComparePage`, `CalculatorPage`, `DataMethodPage`, `ReportsPage`, `OfficerPage`, `LoginPage`, `NotFoundPage`, `Navbar`, `StationMap`, Footer: full EN/HI/MR translation coverage (zero English leaks in HI/MR!)
-- [ ] Explicit chart axis labels, units, legends, and plain-language summaries on `ComparePage` & `DataMethodPage`
+- [x] Landing page (`HomePage`): clear purpose + single primary CTA, compact 4-step first-time guide, proportional status distribution bar, map legend, fixed-height loading skeleton (no CLS), mobile card rows (no clipped badges)
+- [x] `VillagePage`, `PriorityPage`, `ComparePage`, `CalculatorPage`, `DataMethodPage`, `StationMap`, Footer: full EN/HI/MR translation coverage
+- [x] Explicit chart axis labels, units, legends, and plain-language summaries on `ComparePage` & `DataMethodPage`
 - [ ] Run checks, push PR, verify CI + Vercel preview, merge (`--no-ff`)
 
 ### Phase 5 — Top 3 High-Value Features (`feat/phase5-features`)

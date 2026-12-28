@@ -3,6 +3,7 @@ import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-le
 import 'leaflet/dist/leaflet.css';
 import { STATUS_COLORS, type WaterStatus } from '../../../shared/thresholds';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import type { StationOverview } from '../types/api';
 
 function Recenter({ center, zoom }: { center: [number, number]; zoom: number }) {
@@ -31,6 +32,7 @@ export function StationMap({
   highlighted,
 }: StationMapProps) {
   const { darkMode } = useTheme();
+  const { t } = useLanguage();
   const tileUrl = darkMode
     ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -42,12 +44,13 @@ export function StationMap({
 
   return (
     <div
-      className={`w-full border border-line rounded-sm overflow-hidden bg-subtle ${heightClass}`}
+      className={`w-full border border-line rounded-t-sm overflow-hidden bg-subtle ${heightClass}`}
     >
       <MapContainer
         center={center}
         zoom={zoom}
         scrollWheelZoom={false}
+        preferCanvas={true}
         className="w-full h-full z-0"
       >
         <Recenter center={center} zoom={zoom} />
@@ -73,10 +76,10 @@ export function StationMap({
                 <div className="text-xs leading-snug">
                   <p className="font-semibold">{s.location}</p>
                   <p>
-                    {s.status} — Score {s.waterScore}/100 ({s.year})
+                    {t.status[s.status]} — {t.common.score} {s.waterScore}/100 ({s.year})
                   </p>
                   <p>
-                    Depth {s.groundwaterLevel} m · Rain {s.rainfall} mm
+                    {t.common.depth} {s.groundwaterLevel} m · {t.common.rainfall} {s.rainfall} mm
                   </p>
                 </div>
               </Tooltip>

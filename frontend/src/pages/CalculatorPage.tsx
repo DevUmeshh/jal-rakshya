@@ -115,7 +115,7 @@ export default function CalculatorPage() {
             </div>
             <div>
               <label htmlFor="rwh-unit" className="block text-xs font-semibold text-ink mb-1">
-                Unit
+                {t.calcExtra.unitLabel}
               </label>
               <select
                 id="rwh-unit"
@@ -263,13 +263,13 @@ export default function CalculatorPage() {
             </p>
             {results.wasClamped && (
               <p role="status" className="text-warning font-medium">
-                Out-of-range inputs were clamped to valid bounds for this estimate.
+                {t.calcExtra.clampedNote}
               </p>
             )}
             <ul className="list-disc pl-4 space-y-1">
-              <li>1 mm of rain on 1 m² equals 1 litre.</li>
-              <li>Suggested tank assumes storing 25% of annual harvest at one time.</li>
-              <li>Prefilled rainfall comes from the single-year snapshot, not live IMD normals.</li>
+              <li>{t.calcExtra.bullet1}</li>
+              <li>{t.calcExtra.bullet2}</li>
+              <li>{t.calcExtra.bullet3}</li>
             </ul>
           </div>
         </section>

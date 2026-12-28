@@ -4,7 +4,7 @@ import { FiArrowLeft } from 'react-icons/fi';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
-import { DataNotice, ErrorState, LoadingState, StatusLabel } from '../components/ui';
+import { DataNotice, ErrorState, LoadingState, MapLegend, StatusLabel } from '../components/ui';
 import type { StationOverview } from '../types/api';
 
 export default function VillagePage() {
@@ -142,6 +142,7 @@ export default function VillagePage() {
             heightClass="h-[280px] sm:h-[320px]"
             highlighted={s.location}
           />
+          <MapLegend />
         </section>
       </div>
 
@@ -152,9 +153,9 @@ export default function VillagePage() {
           <table className="w-full text-sm text-left min-w-[440px]">
             <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
               <tr>
-                <th className="py-2 px-4 font-semibold">Measurement</th>
-                <th className="py-2 px-4 font-semibold">Recorded value</th>
-                <th className="py-2 px-4 font-semibold">Notes</th>
+                <th className="py-2 px-4 font-semibold">{t.table.measurement}</th>
+                <th className="py-2 px-4 font-semibold">{t.table.recordedValue}</th>
+                <th className="py-2 px-4 font-semibold">{t.table.notes}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -186,7 +187,7 @@ export default function VillagePage() {
                 </td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-medium">Sector usage</td>
+                <td className="py-2.5 px-4 font-medium">{t.table.sectorUsage}</td>
                 <td className="py-2.5 px-4 tabular-nums">{s.consumption} Ml total</td>
                 <td className="py-2.5 px-4 text-muted tabular-nums">
                   Agri {s.agriculturalUsage} · Ind {s.industrialUsage} · Home {s.householdUsage} Ml
@@ -213,11 +214,11 @@ export default function VillagePage() {
             <table className="w-full text-sm text-left min-w-[440px]">
               <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
                 <tr>
-                  <th className="py-2 px-4 font-semibold">Station</th>
+                  <th className="py-2 px-4 font-semibold">{t.table.station}</th>
                   <th className="py-2 px-4 font-semibold">{t.common.distance}</th>
                   <th className="py-2 px-4 font-semibold">{t.common.year}</th>
                   <th className="py-2 px-4 font-semibold">{t.common.score}</th>
-                  <th className="py-2 px-4 font-semibold">Status</th>
+                  <th className="py-2 px-4 font-semibold">{t.table.status}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

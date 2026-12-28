@@ -210,11 +210,11 @@ export default function PriorityPage() {
               }}
               className="w-full px-2.5 py-2 text-sm bg-canvas border border-line rounded-sm"
             >
-              <option value="score_asc">Lowest score first</option>
-              <option value="score_desc">Highest score first</option>
-              <option value="depth_desc">Deepest water table</option>
-              <option value="depletion_desc">Highest depletion</option>
-              <option value="rainfall_asc">Lowest rainfall</option>
+              <option value="score_asc">{t.sortOptions.score_asc}</option>
+              <option value="score_desc">{t.sortOptions.score_desc}</option>
+              <option value="depth_desc">{t.sortOptions.depth_desc}</option>
+              <option value="depletion_desc">{t.sortOptions.depletion_desc}</option>
+              <option value="rainfall_asc">{t.sortOptions.rainfall_asc}</option>
             </select>
           </div>
         </div>
@@ -232,20 +232,51 @@ export default function PriorityPage() {
       {query.isLoading && <LoadingState />}
       {query.error && <ErrorState message={query.error.message} onRetry={() => query.refetch()} />}
       {!query.isLoading && !query.error && query.data?.items.length === 0 && (
-        <EmptyState message="Try clearing one or more filters." />
+        <EmptyState message={t.table.tryClearingFilters} />
       )}
 
       {!query.isLoading && !query.error && query.data && query.data.items.length > 0 && (
         <div className="border border-line rounded-sm bg-surface overflow-hidden">
-          <div className="overflow-x-auto">
+          <ul className="sm:hidden divide-y divide-line">
+            {query.data.items.map((item) => (
+              <li key={item.location} className="p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    to={`/village/${encodeURIComponent(item.location)}`}
+                    className="text-sm font-semibold text-river underline truncate"
+                  >
+                    {item.priorityRank}. {item.location}
+                  </Link>
+                  <StatusLabel status={item.status} />
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted tabular-nums">
+                  <span>
+                    {t.common.score}: <strong className="text-ink">{item.waterScore}</strong>
+                  </span>
+                  <span>
+                    {t.common.depth}: {item.groundwaterLevel} m
+                  </span>
+                  <span>
+                    {t.common.depletion}: {item.depletionRate}%
+                  </span>
+                  <span>({item.year})</span>
+                </div>
+                <p className="text-xs text-muted">
+                  {item.reasons.length ? item.reasons.join(' · ') : t.table.withinSafe}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm text-left min-w-[820px]">
               <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
                 <tr>
                   <th className="py-2.5 px-3 font-semibold">#</th>
-                  <th className="py-2.5 px-3 font-semibold">Station</th>
+                  <th className="py-2.5 px-3 font-semibold">{t.table.station}</th>
                   <th className="py-2.5 px-3 font-semibold">{t.common.year}</th>
                   <th className="py-2.5 px-3 font-semibold">{t.common.score}</th>
-                  <th className="py-2.5 px-3 font-semibold">Status</th>
+                  <th className="py-2.5 px-3 font-semibold">{t.table.status}</th>
                   <th className="py-2.5 px-3 font-semibold">{t.common.depth}</th>
                   <th className="py-2.5 px-3 font-semibold">{t.common.depletion}</th>
                   <th className="py-2.5 px-3 font-semibold">{t.priority.reasonsCol}</th>
@@ -271,7 +302,7 @@ export default function PriorityPage() {
                     <td className="py-2.5 px-3 tabular-nums">{item.groundwaterLevel} m</td>
                     <td className="py-2.5 px-3 tabular-nums">{item.depletionRate}%</td>
                     <td className="py-2.5 px-3 text-xs text-muted">
-                      {item.reasons.length ? item.reasons.join(' · ') : 'Within safe thresholds'}
+                      {item.reasons.length ? item.reasons.join(' · ') : t.table.withinSafe}
                     </td>
                   </tr>
                 ))}
@@ -287,10 +318,11 @@ export default function PriorityPage() {
                 onClick={() => setPage((p) => p - 1)}
                 className="py-1 px-3 text-xs"
               >
-                Previous
+                {t.table.previous}
               </Button>
               <span className="text-muted tabular-nums">
-                Page {query.data.pagination.page} of {query.data.pagination.pages}
+                {t.table.page} {query.data.pagination.page} {t.table.of}{' '}
+                {query.data.pagination.pages}
               </span>
               <Button
                 variant="secondary"
@@ -298,7 +330,7 @@ export default function PriorityPage() {
                 onClick={() => setPage((p) => p + 1)}
                 className="py-1 px-3 text-xs"
               >
-                Next
+                {t.table.next}
               </Button>
             </div>
           )}

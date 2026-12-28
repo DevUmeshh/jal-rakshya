@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from './context/ThemeContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { LoadingState } from './components/ui';
@@ -31,6 +31,18 @@ const queryClient = new QueryClient({
 function LegacyRedirect() {
   const { location = '' } = useParams();
   return <Navigate to={`/village/${encodeURIComponent(decodeURIComponent(location))}`} replace />;
+}
+
+function Footer() {
+  const { t } = useLanguage();
+  return (
+    <footer className="border-t border-line bg-surface">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span>{t.footer.line1}</span>
+        <span>{t.footer.line2}</span>
+      </div>
+    </footer>
+  );
 }
 
 export function App() {
@@ -64,14 +76,7 @@ export function App() {
                     </Routes>
                   </Suspense>
                 </main>
-                <footer className="border-t border-line bg-surface">
-                  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span>Jal-Rakshya — Nashik District groundwater snapshot records</span>
-                    <span>
-                      Academic decision-support project · Not an official government portal
-                    </span>
-                  </div>
-                </footer>
+                <Footer />
               </div>
             </BrowserRouter>
           </AuthProvider>
