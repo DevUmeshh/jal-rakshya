@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -16,7 +16,10 @@ import { ALERT_THRESHOLDS, type WaterStatus } from '../../../shared/thresholds';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
-import { StationMap } from '../components/StationMap';
+
+const StationMap = lazy(() =>
+  import('../components/StationMap').then((m) => ({ default: m.StationMap }))
+);
 import {
   ChartCard,
   DataNotice,
@@ -268,10 +271,12 @@ export default function InsightsPage() {
 
             {mappableStations.length > 0 ? (
               <div>
-                <StationMap
-                  stations={mappableStations}
-                  onSelectStation={(name) => navigate(`/village/${encodeURIComponent(name)}`)}
-                />
+                <Suspense fallback={<Skeleton className="h-[360px] sm:h-[440px]" />}>
+                  <StationMap
+                    stations={mappableStations}
+                    onSelectStation={(name) => navigate(`/village/${encodeURIComponent(name)}`)}
+                  />
+                </Suspense>
                 <MapLegend />
               </div>
             ) : (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { FiArrowLeft, FiBookmark, FiCloudRain, FiFileText } from 'react-icons/fi';
@@ -11,8 +11,11 @@ import {
   formatReasonSummary,
 } from '../lib/localizeSummary';
 import { useLanguage } from '../context/LanguageContext';
-import { StationMap } from '../components/StationMap';
 import { WellCrossSection } from '../components/WellCrossSection';
+
+const StationMap = lazy(() =>
+  import('../components/StationMap').then((m) => ({ default: m.StationMap }))
+);
 import {
   Button,
   ChartCard,
@@ -348,14 +351,19 @@ export default function VillagePage() {
         </ChartCard>
 
         {hasCoords && (
-          <section className="no-print">
-            <StationMap
-              stations={[mapPoint]}
-              center={[s.coordinates.latitude, s.coordinates.longitude]}
-              zoom={11}
-              heightClass="h-[260px]"
-              highlighted={s.location}
-            />
+          <section
+            className="no-print"
+            aria-label={isMr ? 'स्थानकाचा नकाशा' : 'Station location map'}
+          >
+            <Suspense fallback={<Skeleton className="h-[260px]" />}>
+              <StationMap
+                stations={[mapPoint]}
+                center={[s.coordinates.latitude, s.coordinates.longitude]}
+                zoom={11}
+                heightClass="h-[260px]"
+                highlighted={s.location}
+              />
+            </Suspense>
             <MapLegend />
           </section>
         )}
