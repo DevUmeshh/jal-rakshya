@@ -15,6 +15,7 @@ const PriorityPage = lazy(() => import('./pages/PriorityPage'));
 const InsightsPage = lazy(() => import('./pages/InsightsPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const WaterBudgetPage = lazy(() => import('./pages/WaterBudgetPage'));
+const SimulatorPage = lazy(() => import('./pages/SimulatorPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const CalculatorPage = lazy(() => import('./pages/CalculatorPage'));
 const DataMethodPage = lazy(() => import('./pages/DataMethodPage'));
@@ -117,6 +118,7 @@ export function App() {
                       <Route path="/insights" element={<InsightsPage />} />
                       <Route path="/tools" element={<ToolsPage />} />
                       <Route path="/tools/water-budget" element={<WaterBudgetPage />} />
+                      <Route path="/tools/simulator" element={<SimulatorPage />} />
                       <Route path="/compare" element={<ComparePage />} />
                       <Route path="/calculator" element={<CalculatorPage />} />
                       <Route path="/reports" element={<ReportsPage />} />
