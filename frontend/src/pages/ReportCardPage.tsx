@@ -94,7 +94,7 @@ export default function ReportCardPage() {
       <article className="print-card bg-surface border-2 border-river/30 rounded p-5 sm:p-8 shadow-soft space-y-5">
         <header className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-line">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-aqua">
+            <p className="text-xs font-bold uppercase tracking-wider text-river">
               {isMr ? 'जल-रक्षा · ग्रामसभा भूजल अहवाल पत्र' : 'Jal-Rakshya · Gram Sabha Report Card'}
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-ink mt-1">{s.location}</h1>
@@ -127,31 +127,53 @@ export default function ReportCardPage() {
               <tbody className="divide-y divide-line tabular-nums">
                 <tr>
                   <td className="py-2 px-3 font-medium">{t.common.depth}</td>
-                  <td className="py-2 px-3 text-right font-bold">{s.groundwaterLevel} m</td>
+                  <td className="py-2 px-3 text-right font-bold whitespace-nowrap">
+                    {s.groundwaterLevel} m
+                  </td>
                   {distAvg && (
-                    <td className="py-2 px-3 text-right">{distAvg.groundwaterLevel} m</td>
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                      {distAvg.groundwaterLevel} m
+                    </td>
                   )}
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-medium">{t.common.rainfall}</td>
-                  <td className="py-2 px-3 text-right font-bold">{s.rainfall} mm</td>
-                  {distAvg && <td className="py-2 px-3 text-right">{distAvg.rainfall} mm</td>}
+                  <td className="py-2 px-3 text-right font-bold whitespace-nowrap">
+                    {s.rainfall} mm
+                  </td>
+                  {distAvg && (
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                      {distAvg.rainfall} mm
+                    </td>
+                  )}
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-medium">{t.common.depletion}</td>
-                  <td className="py-2 px-3 text-right font-bold">{s.depletionRate}%</td>
-                  {distAvg && <td className="py-2 px-3 text-right">{distAvg.depletionRate}%</td>}
+                  <td className="py-2 px-3 text-right font-bold whitespace-nowrap">
+                    {s.depletionRate}%
+                  </td>
+                  {distAvg && (
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                      {distAvg.depletionRate}%
+                    </td>
+                  )}
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-medium">{t.common.ph}</td>
-                  <td className="py-2 px-3 text-right font-bold">{s.ph}</td>
-                  {distAvg && <td className="py-2 px-3 text-right">{distAvg.ph}</td>}
+                  <td className="py-2 px-3 text-right font-bold whitespace-nowrap">{s.ph}</td>
+                  {distAvg && (
+                    <td className="py-2 px-3 text-right whitespace-nowrap">{distAvg.ph}</td>
+                  )}
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-medium">{t.features.perCapita}</td>
-                  <td className="py-2 px-3 text-right font-bold">{s.perCapitaUsage} l/d</td>
+                  <td className="py-2 px-3 text-right font-bold whitespace-nowrap">
+                    {s.perCapitaUsage} l/d
+                  </td>
                   {distAvg && (
-                    <td className="py-2 px-3 text-right">{distAvg.perCapitaUsage} l/d</td>
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                      {distAvg.perCapitaUsage} l/d
+                    </td>
                   )}
                 </tr>
               </tbody>

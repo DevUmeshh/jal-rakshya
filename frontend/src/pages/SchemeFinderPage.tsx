@@ -182,7 +182,7 @@ export default function SchemeFinderPage() {
             className="bg-surface border border-line rounded p-5 shadow-soft flex flex-col justify-between gap-4"
           >
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-aqua uppercase tracking-wider">
+              <p className="text-xs font-semibold text-river uppercase tracking-wider">
                 {isMr ? s.orgMr : s.orgEn}
               </p>
               <h2 className="text-base font-bold text-ink">{isMr ? s.nameMr : s.nameEn}</h2>

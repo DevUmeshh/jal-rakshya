@@ -95,7 +95,7 @@ export default function HomePage() {
       {/* Calm hero with one-line promise + large village search */}
       <section className="bg-surface border border-line rounded p-5 sm:p-8 shadow-soft space-y-5">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-aqua mb-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-river mb-2">
             {isMr ? 'नाशिक जिल्हा · ३१४ भूजल स्थानके' : 'Nashik District · 314 groundwater stations'}
           </p>
           <h1 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">

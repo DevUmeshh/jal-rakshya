@@ -67,7 +67,14 @@ export function WellCrossSection({
 
         {/* Ground surface */}
         <line x1="20" y1={topY} x2="340" y2={topY} stroke="#1B4965" strokeWidth="3" />
-        <text x="24" y={topY - 10} fontSize="11" fontWeight="600" fill="currentColor">
+        <text
+          x="122"
+          y={topY - 12}
+          fontSize="11"
+          fontWeight="600"
+          fill="currentColor"
+          textAnchor="end"
+        >
           {isMr ? 'जमीन पातळी (0 m)' : 'Ground surface (0 m)'}
         </text>
 
