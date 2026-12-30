@@ -26,6 +26,13 @@ export const translations = {
       dark: 'Dark mode',
       language: 'Language',
     },
+    nav5: {
+      home: 'Home',
+      myVillage: 'My Village',
+      priority: 'Priority',
+      insights: 'Insights',
+      tools: 'Tools',
+    },
     status: {
       Safe: 'Safe',
       Warning: 'Warning',
@@ -252,6 +259,13 @@ export const translations = {
       dark: 'डार्क मोड',
       language: 'भाषा',
     },
+    nav5: {
+      home: 'होम',
+      myVillage: 'मेरा गाँव',
+      priority: 'प्राथमिकता',
+      insights: 'विश्लेषण',
+      tools: 'साधन',
+    },
     status: {
       Safe: 'सुरक्षित',
       Warning: 'चेतावनी',
@@ -475,6 +489,13 @@ export const translations = {
       light: 'लाइट मोड',
       dark: 'डार्क मोड',
       language: 'भाषा',
+    },
+    nav5: {
+      home: 'मुख्यपृष्ठ',
+      myVillage: 'माझे गाव',
+      priority: 'प्राधान्य',
+      insights: 'अंतर्दृष्टी',
+      tools: 'साधने',
     },
     status: {
       Safe: 'सुरक्षित',
