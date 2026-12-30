@@ -5,13 +5,17 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
       },
       colors: {
         river: {
           DEFAULT: 'var(--color-river)',
           hover: 'var(--color-river-hover)',
           tint: 'var(--color-river-tint)',
+        },
+        aqua: {
+          DEFAULT: 'var(--color-aqua)',
+          tint: 'var(--color-aqua-tint)',
         },
         canvas: 'var(--color-canvas)',
         surface: 'var(--color-surface)',
@@ -33,9 +37,18 @@ module.exports = {
         },
       },
       borderRadius: {
-        sm: '4px',
-        DEFAULT: '4px',
-        md: '6px',
+        sm: '8px',
+        DEFAULT: '12px',
+        md: '12px',
+        lg: '12px',
+        xl: '12px',
+      },
+      boxShadow: {
+        soft: '0 1px 2px rgba(16, 42, 55, 0.05), 0 4px 16px rgba(16, 42, 55, 0.04)',
+        card: '0 2px 8px rgba(16, 42, 55, 0.06)',
+      },
+      transitionDuration: {
+        DEFAULT: '180ms',
       },
     },
   },

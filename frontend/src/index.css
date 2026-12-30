@@ -4,61 +4,94 @@
 
 :root {
   --color-river: #1b4965;
-  --color-river-hover: #153a52;
-  --color-river-tint: #ebf2f6;
-  --color-canvas: #faf9f6;
+  --color-river-hover: #14384e;
+  --color-river-tint: #e8f1f5;
+  --color-aqua: #2bb3c0;
+  --color-aqua-tint: #e6f7f9;
+  --color-canvas: #f7fafb;
   --color-surface: #ffffff;
-  --color-subtle: #f2f0ea;
-  --color-line: #ddd9d0;
-  --color-ink: #1c242b;
-  --color-muted: #525c65;
-  --color-safe: #1f6e43;
-  --color-safe-bg: #eaf4ee;
-  --color-warning: #8a5a00;
-  --color-warning-bg: #fdf4e2;
-  --color-critical: #9e2a2b;
-  --color-critical-bg: #fbeaea;
+  --color-subtle: #edf3f6;
+  --color-line: #d4e0e6;
+  --color-ink: #102a37;
+  --color-muted: #46606d;
+  --color-safe: #186a3b;
+  --color-safe-bg: #e7f5ed;
+  --color-warning: #8a5300;
+  --color-warning-bg: #fdf3dc;
+  --color-critical: #a32626;
+  --color-critical-bg: #fdeaea;
   color-scheme: light;
 }
 
 html.dark {
-  --color-river: #6ba4c8;
-  --color-river-hover: #8ab8d6;
-  --color-river-tint: #1d2d38;
-  --color-canvas: #14191d;
-  --color-surface: #1c2329;
-  --color-subtle: #232b32;
-  --color-line: #303a43;
-  --color-ink: #eceef0;
-  --color-muted: #9da7b1;
-  --color-safe: #6bc492;
-  --color-safe-bg: #162b20;
-  --color-warning: #e5b858;
-  --color-warning-bg: #2e2514;
-  --color-critical: #e68282;
-  --color-critical-bg: #321a1b;
+  --color-river: #7cc0e0;
+  --color-river-hover: #99cee7;
+  --color-river-tint: #162b38;
+  --color-aqua: #4dd0dc;
+  --color-aqua-tint: #132c31;
+  --color-canvas: #0e1a21;
+  --color-surface: #15252e;
+  --color-subtle: #1c303b;
+  --color-line: #284250;
+  --color-ink: #eef5f8;
+  --color-muted: #9cb4c0;
+  --color-safe: #6fd399;
+  --color-safe-bg: #122d20;
+  --color-warning: #f0be5b;
+  --color-warning-bg: #312510;
+  --color-critical: #f08a8a;
+  --color-critical-bg: #35191a;
   color-scheme: dark;
 }
 
 @layer base {
-  html,
-  body {
+  html {
+    font-size: 16px;
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: 'IBM Plex Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
+  body {
+    font-size: 1rem;
+    line-height: 1.55;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-river);
+    outline: 3px solid var(--color-aqua);
     outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
   }
 }
 
-/* Keep Leaflet controls aligned with the calm border system */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep Leaflet controls aligned with the calm civic-tech border system */
 .leaflet-container {
-  font-family: 'IBM Plex Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
   background-color: var(--color-subtle);
 }
 
@@ -66,15 +99,18 @@ html.dark {
   background-color: var(--color-surface) !important;
   color: var(--color-ink) !important;
   border-color: var(--color-line) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
 }
 
 .leaflet-control-attribution {
   font-size: 10px !important;
-  background: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
 }
 
 html.dark .leaflet-control-attribution {
-  background: rgba(20, 25, 29, 0.85) !important;
+  background: rgba(14, 26, 33, 0.9) !important;
   color: var(--color-muted) !important;
 }
 
@@ -89,6 +125,7 @@ html.dark .leaflet-control-attribution a {
 @media print {
   header,
   footer,
+  nav,
   .no-print {
     display: none !important;
   }
@@ -100,7 +137,8 @@ html.dark .leaflet-control-attribution a {
   html,
   body {
     background: #ffffff !important;
-    color: #1c242b !important;
+    color: #102a37 !important;
+    font-size: 12pt;
   }
 
   main {
@@ -108,13 +146,15 @@ html.dark .leaflet-control-attribution a {
     padding: 0 !important;
   }
 
-  section {
+  section,
+  .print-card {
     break-inside: avoid;
     page-break-inside: avoid;
+    box-shadow: none !important;
   }
 
   a {
     text-decoration: none !important;
-    color: #1c242b !important;
+    color: #102a37 !important;
   }
 }
