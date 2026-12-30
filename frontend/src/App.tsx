@@ -8,8 +8,11 @@ import { Navbar } from './components/Navbar';
 import { LoadingState } from './components/ui';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
+const MyVillagePage = lazy(() => import('./pages/MyVillagePage'));
 const VillagePage = lazy(() => import('./pages/VillagePage'));
 const PriorityPage = lazy(() => import('./pages/PriorityPage'));
+const InsightsPage = lazy(() => import('./pages/InsightsPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const CalculatorPage = lazy(() => import('./pages/CalculatorPage'));
 const DataMethodPage = lazy(() => import('./pages/DataMethodPage'));
@@ -42,6 +45,12 @@ function RouteTitleManager() {
     if (pathname.startsWith('/village/')) {
       const name = decodeURIComponent(pathname.replace('/village/', ''));
       pageTitle = `${name} — ${t.brand}`;
+    } else if (pathname === '/my-village') {
+      pageTitle = `${t.nav5.myVillage} — ${t.brand}`;
+    } else if (pathname === '/insights') {
+      pageTitle = `${t.nav5.insights} — ${t.brand}`;
+    } else if (pathname.startsWith('/tools')) {
+      pageTitle = `${t.nav5.tools} — ${t.brand}`;
     } else if (pathname === '/priority') {
       pageTitle = `${t.priority.title} — ${t.brand}`;
     } else if (pathname === '/compare') {
@@ -91,14 +100,16 @@ export function App() {
                 <Navbar />
                 <main
                   id="main-content"
-                  className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6"
+                  className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10"
                 >
                   <Suspense fallback={<LoadingState />}>
                     <Routes>
                       <Route path="/" element={<HomePage />} />
+                      <Route path="/my-village" element={<MyVillagePage />} />
                       <Route path="/village/:name" element={<VillagePage />} />
-                      <Route path="/my-village" element={<Navigate to="/" replace />} />
                       <Route path="/priority" element={<PriorityPage />} />
+                      <Route path="/insights" element={<InsightsPage />} />
+                      <Route path="/tools" element={<ToolsPage />} />
                       <Route path="/compare" element={<ComparePage />} />
                       <Route path="/calculator" element={<CalculatorPage />} />
                       <Route path="/reports" element={<ReportsPage />} />
