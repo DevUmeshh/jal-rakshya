@@ -10,6 +10,7 @@ import { LoadingState } from './components/ui';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const MyVillagePage = lazy(() => import('./pages/MyVillagePage'));
 const VillagePage = lazy(() => import('./pages/VillagePage'));
+const ReportCardPage = lazy(() => import('./pages/ReportCardPage'));
 const PriorityPage = lazy(() => import('./pages/PriorityPage'));
 const InsightsPage = lazy(() => import('./pages/InsightsPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
@@ -45,6 +46,9 @@ function RouteTitleManager() {
     if (pathname.startsWith('/village/')) {
       const name = decodeURIComponent(pathname.replace('/village/', ''));
       pageTitle = `${name} — ${t.brand}`;
+    } else if (pathname.startsWith('/report-card/')) {
+      const name = decodeURIComponent(pathname.replace('/report-card/', ''));
+      pageTitle = `${name} Report Card — ${t.brand}`;
     } else if (pathname === '/my-village') {
       pageTitle = `${t.nav5.myVillage} — ${t.brand}`;
     } else if (pathname === '/insights') {
@@ -107,6 +111,7 @@ export function App() {
                       <Route path="/" element={<HomePage />} />
                       <Route path="/my-village" element={<MyVillagePage />} />
                       <Route path="/village/:name" element={<VillagePage />} />
+                      <Route path="/report-card/:name" element={<ReportCardPage />} />
                       <Route path="/priority" element={<PriorityPage />} />
                       <Route path="/insights" element={<InsightsPage />} />
                       <Route path="/tools" element={<ToolsPage />} />
