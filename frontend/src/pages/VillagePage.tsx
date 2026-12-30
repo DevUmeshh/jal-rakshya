@@ -4,6 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { FiArrowLeft, FiBookmark, FiCloudRain, FiFileText } from 'react-icons/fi';
 import { api } from '../lib/api';
 import { isVillagePinned, togglePinnedVillage } from '../lib/pinnedVillages';
+import {
+  formatAction,
+  formatHistoryGate,
+  formatPlainAnswer,
+  formatReasonSummary,
+} from '../lib/localizeSummary';
 import { useLanguage } from '../context/LanguageContext';
 import { StationMap } from '../components/StationMap';
 import { WellCrossSection } from '../components/WellCrossSection';
@@ -158,12 +164,12 @@ export default function VillagePage() {
             {t.common.score}: {s.waterScore} / 100
           </span>
         </div>
-        <p className="text-lg font-medium text-ink leading-relaxed">{s.plainAnswer}</p>
+        <p className="text-lg font-medium text-ink leading-relaxed">{formatPlainAnswer(s, lang)}</p>
         <div className="pt-3 border-t border-line">
           <h2 className="text-xs font-bold uppercase tracking-wider text-muted mb-1">
             {t.village.reasonHeading}
           </h2>
-          <p className="text-sm text-ink leading-relaxed">{s.reasonSummary}</p>
+          <p className="text-sm text-ink leading-relaxed">{formatReasonSummary(s, lang)}</p>
         </div>
       </section>
 
@@ -218,17 +224,22 @@ export default function VillagePage() {
           <div>
             <h2 className="text-lg font-bold text-ink mb-3">{t.village.actionsHeading}</h2>
             <ol className="divide-y divide-line">
-              {s.recommendedActions.slice(0, 3).map((act, idx) => (
-                <li key={act.key} className="py-3 first:pt-0 last:pb-0 flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-full bg-aqua-tint text-river border border-aqua/50 text-xs font-bold flex items-center justify-center flex-shrink-0">
-                    {idx + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">{act.title}</h3>
-                    <p className="text-sm text-muted mt-0.5 leading-relaxed">{act.detail}</p>
-                  </div>
-                </li>
-              ))}
+              {s.recommendedActions.slice(0, 3).map((act, idx) => {
+                const localized = formatAction(act, s, lang);
+                return (
+                  <li key={act.key} className="py-3 first:pt-0 last:pb-0 flex items-start gap-3">
+                    <span className="w-7 h-7 rounded-full bg-aqua-tint text-river border border-aqua/50 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold text-ink">{localized.title}</h3>
+                      <p className="text-sm text-muted mt-0.5 leading-relaxed">
+                        {localized.detail}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </div>
           <Link
@@ -354,7 +365,9 @@ export default function VillagePage() {
       <section className="bg-surface border border-line rounded p-5 shadow-soft">
         <h2 className="text-base font-bold text-ink mb-1">{t.village.historyHeading}</h2>
         <p className="text-sm text-muted leading-relaxed">
-          {predictionsQuery.data?.reason || t.common.noHistoryNotice}
+          {predictionsQuery.data?.available === false || !predictionsQuery.data
+            ? formatHistoryGate(s.yearsAvailable.length, lang)
+            : predictionsQuery.data.reason || t.common.noHistoryNotice}
         </p>
       </section>
 

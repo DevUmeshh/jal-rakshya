@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FiArrowLeft, FiPrinter, FiShare2 } from 'react-icons/fi';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
+import { formatAction, formatPlainAnswer } from '../lib/localizeSummary';
 import { WellCrossSection } from '../components/WellCrossSection';
 import { Button, DistributionBar, ErrorState, Skeleton, StatusBadge } from '../components/ui';
 
@@ -109,7 +110,7 @@ export default function ReportCardPage() {
           </div>
         </header>
 
-        <p className="text-base text-ink leading-relaxed">{s.plainAnswer}</p>
+        <p className="text-base text-ink leading-relaxed">{formatPlainAnswer(s, lang)}</p>
 
         <div className="grid sm:grid-cols-2 gap-4 items-start">
           <div className="space-y-3">
@@ -183,14 +184,17 @@ export default function ReportCardPage() {
         <section className="pt-3 border-t border-line">
           <h2 className="text-base font-bold text-ink mb-2">{t.village.actionsHeading}</h2>
           <ol className="space-y-2 text-sm">
-            {s.recommendedActions.slice(0, 3).map((act, idx) => (
-              <li key={act.key} className="flex gap-2.5">
-                <strong className="text-river tabular-nums">{idx + 1}.</strong>
-                <span>
-                  <strong className="text-ink">{act.title}:</strong> {act.detail}
-                </span>
-              </li>
-            ))}
+            {s.recommendedActions.slice(0, 3).map((act, idx) => {
+              const localized = formatAction(act, s, lang);
+              return (
+                <li key={act.key} className="flex gap-2.5">
+                  <strong className="text-river tabular-nums">{idx + 1}.</strong>
+                  <span>
+                    <strong className="text-ink">{localized.title}:</strong> {localized.detail}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
         </section>
 

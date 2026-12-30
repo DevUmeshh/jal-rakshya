@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { FiDownload, FiLink, FiSliders } from 'react-icons/fi';
 import { api } from '../lib/api';
+import { translateReasonFlag } from '../lib/localizeSummary';
 import { useLanguage } from '../context/LanguageContext';
 import {
   Button,
@@ -342,7 +343,9 @@ export default function PriorityPage() {
                 </div>
                 <p className="text-xs text-muted">
                   <strong className="text-ink tabular-nums">{item.year}</strong> ·{' '}
-                  {item.reasons.length ? item.reasons.join(' · ') : t.table.withinSafe}
+                  {item.reasons.length
+                    ? item.reasons.map((r) => (isMr ? translateReasonFlag(r) : r)).join(' · ')
+                    : t.table.withinSafe}
                 </p>
               </li>
             ))}
@@ -383,7 +386,9 @@ export default function PriorityPage() {
                   <td className="py-3 px-3 tabular-nums">{item.groundwaterLevel} m</td>
                   <td className="py-3 px-3 tabular-nums">{item.depletionRate}%</td>
                   <td className="py-3 px-4 text-xs text-muted">
-                    {item.reasons.length ? item.reasons.join(' · ') : t.table.withinSafe}
+                    {item.reasons.length
+                      ? item.reasons.map((r) => (isMr ? translateReasonFlag(r) : r)).join(' · ')
+                      : t.table.withinSafe}
                   </td>
                 </tr>
               ))}
