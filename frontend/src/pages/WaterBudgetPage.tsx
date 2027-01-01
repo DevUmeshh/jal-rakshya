@@ -251,7 +251,15 @@ export default function WaterBudgetPage() {
                   : `Estimated shortfall is ${Math.abs(calc.balanceMl)} Ml/year under these assumptions. Drip irrigation, recharge pits, and lower-water crops can help close the gap.`
             }
           >
-            <div className="h-56 w-full">
+            <div
+              className="h-56 w-full"
+              role="img"
+              aria-label={
+                isMr
+                  ? `अंदाजे पुनर्भरण ${calc.rechargeMl} Ml विरुद्ध मागणी ${calc.safeDemand} Ml`
+                  : `Estimated recharge ${calc.rechargeMl} Ml versus demand ${calc.safeDemand} Ml`
+              }
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 16, left: 10, bottom: 8 }}>
                   <CartesianGrid stroke={darkMode ? '#284250' : '#D4E0E6'} vertical={false} />

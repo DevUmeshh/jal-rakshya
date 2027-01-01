@@ -170,6 +170,7 @@ export default function SimulatorPage() {
               max="100"
               step="5"
               value={dripPct}
+              aria-valuetext={`${dripPct} percent`}
               onChange={(e) => setDripPct(Number(e.target.value))}
               className="w-full h-11 accent-river"
             />
@@ -189,6 +190,7 @@ export default function SimulatorPage() {
               max="30"
               step="1"
               value={rechargeStructures}
+              aria-valuetext={`${rechargeStructures} structures`}
               onChange={(e) => setRechargeStructures(Number(e.target.value))}
               className="w-full h-11 accent-river"
             />
@@ -208,6 +210,7 @@ export default function SimulatorPage() {
               max="80"
               step="5"
               value={cropShiftPct}
+              aria-valuetext={`${cropShiftPct} percent`}
               onChange={(e) => setCropShiftPct(Number(e.target.value))}
               className="w-full h-11 accent-river"
             />
