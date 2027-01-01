@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /api/v1/admin/
 Disallow: /officer
+
+Sitemap: https://jalrakshya.vercel.app/sitemap.xml

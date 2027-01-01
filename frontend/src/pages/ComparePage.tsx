@@ -8,7 +8,8 @@ import { useTheme } from '../context/ThemeContext';
 import { DataNotice, ErrorState, LoadingState, PageHeader, StatusLabel } from '../components/ui';
 
 export default function ComparePage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isMr = lang === 'mr';
   const { darkMode } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedOverride, setSelectedOverride] = useState<string | null>(null);
@@ -80,7 +81,8 @@ export default function ComparePage() {
         <>
           <section className="border border-line bg-surface rounded-sm p-4">
             <h2 className="text-base font-semibold text-ink mb-1">
-              {t.common.score}: {c.location.location} vs {t.compare.districtAvg}
+              {t.common.score}: {c.location.location} {isMr ? 'विरुद्ध' : 'vs'}{' '}
+              {t.compare.districtAvg}
             </h2>
             <p className="text-xs text-muted mb-3">{t.chart.compareCaption}</p>
             <div className="h-64 w-full">
@@ -111,6 +113,7 @@ export default function ComparePage() {
                   />
                   <Bar
                     dataKey="Score"
+                    name={t.common.score}
                     fill={darkMode ? '#6BA4C8' : '#1B4965'}
                     isAnimationActive={false}
                   />

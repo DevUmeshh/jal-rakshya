@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from '../components/ui';
 
 export default function ReportsPage() {
   const { user, databaseConfigured } = useAuth();
+  const { lang } = useLanguage();
+  const isMr = lang === 'mr';
   const qc = useQueryClient();
 
   const [villageName, setVillageName] = useState('');
@@ -42,17 +45,23 @@ export default function ReportsPage() {
     return (
       <div className="space-y-4">
         <PageHeader
-          title="Well Water-Level Reports"
-          lead="Citizens submit measured well depths; officers approve or reject entries before they are trusted."
+          title={isMr ? 'विहीर पाणी पातळी नोंदी' : 'Well Water-Level Reports'}
+          lead={
+            isMr
+              ? 'नागरिक विहिरीची खोली नोंदवतात; अधिकारी तपासणी करून मंजूर किंवा नाकारतात.'
+              : 'Citizens submit measured well depths; officers approve or reject entries before they are trusted.'
+          }
         />
         <div
           role="note"
-          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded-sm"
+          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded"
         >
-          <strong className="font-semibold text-warning">PostgreSQL required:</strong> Connect a
-          Neon PostgreSQL database (<code>DATABASE_URL</code>, <code>DIRECT_URL</code>,{' '}
-          <code>JWT_SECRET</code>) in Vercel to store citizen well reports persistently. No fake
-          submissions are stored in browser memory.
+          <strong className="font-semibold text-warning">
+            {isMr ? 'PostgreSQL आवश्यक:' : 'PostgreSQL required:'}
+          </strong>{' '}
+          {isMr
+            ? 'नागरिक नोंदी कायमस्वरूपी साठवण्यासाठी Vercel मध्ये DATABASE_URL, DIRECT_URL आणि JWT_SECRET जोडा.'
+            : 'Connect a Neon PostgreSQL database (DATABASE_URL, DIRECT_URL, JWT_SECRET) in Vercel to store citizen well reports persistently. No fake submissions are stored in browser memory.'}
         </div>
       </div>
     );
@@ -196,11 +205,13 @@ export default function ReportsPage() {
             <table className="w-full text-sm text-left min-w-[600px]">
               <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
                 <tr>
-                  <th className="py-2 px-3 font-semibold">Village</th>
-                  <th className="py-2 px-3 font-semibold">Depth</th>
-                  <th className="py-2 px-3 font-semibold">Date</th>
-                  <th className="py-2 px-3 font-semibold">Status</th>
-                  <th className="py-2 px-3 font-semibold">Officer note</th>
+                  <th className="py-2 px-3 font-semibold">{isMr ? 'गाव' : 'Village'}</th>
+                  <th className="py-2 px-3 font-semibold">{isMr ? 'खोली' : 'Depth'}</th>
+                  <th className="py-2 px-3 font-semibold">{isMr ? 'तारीख' : 'Date'}</th>
+                  <th className="py-2 px-3 font-semibold">{isMr ? 'स्थिती' : 'Status'}</th>
+                  <th className="py-2 px-3 font-semibold">
+                    {isMr ? 'अधिकाऱ्यांची नोंद' : 'Officer note'}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

@@ -43,3 +43,12 @@ export function removePinnedVillage(name: string): string[] {
   }
   return next;
 }
+
+export function clearPinnedVillages(): string[] {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors.
+  }
+  return [];
+}

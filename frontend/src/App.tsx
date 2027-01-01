@@ -47,26 +47,42 @@ function RouteTitleManager() {
 
   useEffect(() => {
     let pageTitle = t.home.title;
+    let description =
+      'Check recorded groundwater depth, rainfall, depletion rate, status, and actions for 314 Nashik district stations.';
     if (pathname.startsWith('/village/')) {
       const name = decodeURIComponent(pathname.replace('/village/', ''));
       pageTitle = `${name} — ${t.brand}`;
+      description = `Recorded groundwater status, well depth cross-section, district comparison, and practical actions for ${name}, Nashik district.`;
     } else if (pathname.startsWith('/report-card/')) {
       const name = decodeURIComponent(pathname.replace('/report-card/', ''));
       pageTitle = `${name} Report Card — ${t.brand}`;
+      description = `One-page printable Gram Sabha groundwater report card for ${name}, Nashik district.`;
     } else if (pathname === '/my-village') {
       pageTitle = `${t.nav5.myVillage} — ${t.brand}`;
+      description = 'Search your village, use GPS, or open pinned Nashik groundwater stations.';
     } else if (pathname === '/insights') {
       pageTitle = `${t.nav5.insights} — ${t.brand}`;
+      description =
+        'Sector water demand breakdown, threshold stress counts, and station map across Nashik district.';
     } else if (pathname.startsWith('/tools')) {
       pageTitle = `${t.nav5.tools} — ${t.brand}`;
+      description =
+        'Water planning tools: harvesting calculator, water budget estimator, what-if simulator, crop advisor, and verified scheme links.';
     } else if (pathname === '/priority') {
       pageTitle = `${t.priority.title} — ${t.brand}`;
+      description =
+        'Ranked priority list of Nashik groundwater stations with shareable filters and CSV export.';
     } else if (pathname === '/compare') {
       pageTitle = `${t.compare.title} — ${t.brand}`;
+      description = 'Compare a Nashik village station against the district average and neighbours.';
     } else if (pathname === '/calculator') {
       pageTitle = `${t.calculator.title} — ${t.brand}`;
+      description =
+        'Estimate annual rooftop rainwater harvesting potential in litres with visible formula and assumptions.';
     } else if (pathname === '/data-method') {
       pageTitle = `${t.dataMethod.title} — ${t.brand}`;
+      description =
+        'Source dataset summary, shared score weights, limitations, and OpenAPI docs for Jal-Rakshya.';
     } else if (pathname === '/reports') {
       pageTitle = `${t.nav.reports} — ${t.brand}`;
     } else if (pathname === '/officer') {
@@ -79,6 +95,8 @@ function RouteTitleManager() {
       pageTitle = `${t.notFound.title} — ${t.brand}`;
     }
     document.title = pageTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', description);
   }, [pathname, t]);
 
   return null;

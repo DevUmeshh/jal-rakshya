@@ -6,7 +6,8 @@ import { useTheme } from '../context/ThemeContext';
 import { ErrorState, LoadingState, PageHeader, StatusLabel } from '../components/ui';
 
 export default function DataMethodPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isMr = lang === 'mr';
   const { darkMode } = useTheme();
   const query = useQuery({
     queryKey: ['meta'],
@@ -34,19 +35,19 @@ export default function DataMethodPage() {
         <p className="text-sm text-muted max-w-3xl">{dataset.disclaimer}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 border border-line rounded-sm bg-surface divide-y sm:divide-y-0 sm:divide-x divide-line">
           <div className="p-4 border-r sm:border-r-0 border-line">
-            <p className="text-xs text-muted">Stations</p>
+            <p className="text-xs text-muted">{isMr ? 'स्थानके' : 'Stations'}</p>
             <p className="text-xl font-semibold tabular-nums mt-0.5">{dataset.totalLocations}</p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-muted">Accepted rows</p>
+            <p className="text-xs text-muted">{isMr ? 'स्वीकारलेल्या नोंदी' : 'Accepted rows'}</p>
             <p className="text-xl font-semibold tabular-nums mt-0.5">{dataset.acceptedRows}</p>
           </div>
           <div className="p-4 border-r sm:border-r-0 border-line">
-            <p className="text-xs text-muted">Rejected rows</p>
+            <p className="text-xs text-muted">{isMr ? 'नाकारलेल्या नोंदी' : 'Rejected rows'}</p>
             <p className="text-xl font-semibold tabular-nums mt-0.5">{dataset.rejectedRows}</p>
           </div>
           <div className="p-4">
-            <p className="text-xs text-muted">Storage mode</p>
+            <p className="text-xs text-muted">{isMr ? 'साठवण पद्धत' : 'Storage mode'}</p>
             <p className="text-sm font-semibold mt-1.5">{persistenceMode}</p>
           </div>
         </div>
@@ -106,14 +107,16 @@ export default function DataMethodPage() {
           <table className="w-full text-sm text-left min-w-[440px]">
             <thead className="bg-subtle border-b border-line text-xs text-muted uppercase">
               <tr>
-                <th className="py-2 px-4 font-semibold">Factor</th>
-                <th className="py-2 px-4 font-semibold">Range</th>
-                <th className="py-2 px-4 font-semibold">Weight</th>
+                <th className="py-2 px-4 font-semibold">{isMr ? 'घटक' : 'Factor'}</th>
+                <th className="py-2 px-4 font-semibold">{isMr ? 'मर्यादा' : 'Range'}</th>
+                <th className="py-2 px-4 font-semibold">{isMr ? 'भार' : 'Weight'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               <tr>
-                <td className="py-2 px-4">Groundwater depth (lower is better)</td>
+                <td className="py-2 px-4">
+                  {isMr ? 'भूजल खोली (कमी म्हणजे चांगले)' : 'Groundwater depth (lower is better)'}
+                </td>
                 <td className="py-2 px-4 tabular-nums">
                   {thresholds.normalizationBounds.groundwaterLevel.min}–
                   {thresholds.normalizationBounds.groundwaterLevel.max} m
@@ -123,7 +126,9 @@ export default function DataMethodPage() {
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4">Depletion rate (lower is better)</td>
+                <td className="py-2 px-4">
+                  {isMr ? 'घट दर (कमी म्हणजे चांगले)' : 'Depletion rate (lower is better)'}
+                </td>
                 <td className="py-2 px-4 tabular-nums">
                   {thresholds.normalizationBounds.depletionRate.min}–
                   {thresholds.normalizationBounds.depletionRate.max}%
@@ -133,7 +138,9 @@ export default function DataMethodPage() {
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-4">Rainfall (higher is better)</td>
+                <td className="py-2 px-4">
+                  {isMr ? 'पर्जन्यमान (जास्त म्हणजे चांगले)' : 'Rainfall (higher is better)'}
+                </td>
                 <td className="py-2 px-4 tabular-nums">
                   {thresholds.normalizationBounds.rainfall.min}–
                   {thresholds.normalizationBounds.rainfall.max} mm
@@ -144,7 +151,9 @@ export default function DataMethodPage() {
               </tr>
               <tr>
                 <td className="py-2 px-4">
-                  pH deviation from {thresholds.normalizationBounds.ph.ideal}
+                  {isMr
+                    ? `pH (${thresholds.normalizationBounds.ph.ideal} पासूनचा फरक)`
+                    : `pH deviation from ${thresholds.normalizationBounds.ph.ideal}`}
                 </td>
                 <td className="py-2 px-4 tabular-nums">
                   ±{thresholds.normalizationBounds.ph.maxDeviation}
@@ -205,22 +214,26 @@ export default function DataMethodPage() {
       <section className="border border-line bg-surface rounded-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink">{t.dataMethod.apiHeading}</h2>
-          <p className="text-xs text-muted">OpenAPI 3.1 reference for /api/v1 endpoints.</p>
+          <p className="text-xs text-muted">
+            {isMr
+              ? '/api/v1 एंडपॉइंट्ससाठी OpenAPI 3.1 संदर्भ.'
+              : 'OpenAPI 3.1 reference for /api/v1 endpoints.'}
+          </p>
         </div>
         <div className="flex gap-2">
           <a
             href="/api/v1/docs"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-2 text-sm font-medium rounded-sm border border-river bg-river text-white dark:text-[#14191D]"
+            className="inline-flex items-center min-h-[44px] px-4 py-2 text-sm font-medium rounded border border-river bg-river text-white dark:text-[#0E1A21]"
           >
-            Open API docs
+            {isMr ? 'API दस्तऐवज उघडा' : 'Open API docs'}
           </a>
           <a
             href="/api/v1/openapi.json"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-2 text-sm font-medium rounded-sm border border-line bg-surface text-ink hover:bg-subtle"
+            className="inline-flex items-center min-h-[44px] px-4 py-2 text-sm font-medium rounded border border-line bg-surface text-ink hover:bg-subtle"
           >
             openapi.json
           </a>
