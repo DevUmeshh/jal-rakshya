@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { FiBookmark, FiNavigation, FiX } from 'react-icons/fi';
 import { api } from '../lib/api';
-import { getPinnedVillages, removePinnedVillage } from '../lib/pinnedVillages';
+import { clearPinnedVillages, getPinnedVillages, removePinnedVillage } from '../lib/pinnedVillages';
 import { useLanguage } from '../context/LanguageContext';
 import {
   Button,
@@ -13,6 +13,7 @@ import {
   PageHeader,
   SearchInput,
   StatusBadge,
+  Toast,
 } from '../components/ui';
 
 export default function MyVillagePage() {
@@ -21,6 +22,7 @@ export default function MyVillagePage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [pinned, setPinned] = useState<string[]>(() => getPinnedVillages());
+  const [toastMsg, setToastMsg] = useState('');
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -137,12 +139,23 @@ export default function MyVillagePage() {
 
       {pinned.length > 0 && (
         <section className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold text-ink inline-flex items-center gap-2">
-              <FiBookmark size={18} className="text-aqua" aria-hidden="true" />
-              {t.features.pinnedHeading}
-            </h2>
-            <span className="text-xs text-muted">{t.features.pinnedNote}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-ink inline-flex items-center gap-2">
+                <FiBookmark size={18} className="text-aqua" aria-hidden="true" />
+                {t.features.pinnedHeading}
+              </h2>
+              <p className="text-xs text-muted">{t.features.pinnedNote}</p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setPinned(clearPinnedVillages());
+                setToastMsg(isMr ? 'सर्व पिन केलेली गावे काढली.' : 'Cleared all pinned villages.');
+              }}
+            >
+              {isMr ? 'सर्व काढा' : 'Clear all'}
+            </Button>
           </div>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {pinned.map((name) => (
@@ -202,6 +215,7 @@ export default function MyVillagePage() {
           </ul>
         )}
       </section>
+      {toastMsg && <Toast message={toastMsg} onClose={() => setToastMsg('')} />}
     </div>
   );
 }
