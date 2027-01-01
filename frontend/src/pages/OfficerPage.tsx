@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type ImportReport } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from '../components/ui';
 
 export default function OfficerPage() {
   const { user, databaseConfigured } = useAuth();
+  const { lang } = useLanguage();
+  const isMr = lang === 'mr';
   const qc = useQueryClient();
   const [noteById, setNoteById] = useState<Record<string, string>>({});
   const [importResult, setImportResult] = useState<ImportReport | null>(null);
@@ -55,19 +58,31 @@ export default function OfficerPage() {
     return (
       <div className="space-y-4">
         <PageHeader
-          title="Officer & Admin Console"
-          lead="Review citizen well reports, import validated CSV files (admin), and inspect the audit trail."
+          title={isMr ? 'अधिकारी व अ‍ॅडमिन कन्सोल' : 'Officer & Admin Console'}
+          lead={
+            isMr
+              ? 'नागरिक नोंदी तपासा, प्रमाणित CSV आयात करा (अ‍ॅडमिन) आणि ऑडिट लॉग पहा.'
+              : 'Review citizen well reports, import validated CSV files (admin), and inspect the audit trail.'
+          }
         />
         <div
           role="note"
-          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded-sm"
+          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded"
         >
-          <strong className="font-semibold text-warning">PostgreSQL required:</strong> Set{' '}
-          <code>DATABASE_URL</code>, <code>DIRECT_URL</code>, and <code>JWT_SECRET</code> in Vercel
-          to enable officer sign-in, review decisions, CSV imports, and audit logging.
+          <strong className="font-semibold text-warning">
+            {isMr ? 'PostgreSQL आवश्यक:' : 'PostgreSQL required:'}
+          </strong>{' '}
+          {isMr
+            ? 'अधिकारी लॉगिन, पुनरावलोकन, CSV आयात आणि ऑडिट लॉगसाठी Vercel मध्ये DATABASE_URL, DIRECT_URL आणि JWT_SECRET जोडा.'
+            : 'Set DATABASE_URL, DIRECT_URL, and JWT_SECRET in Vercel to enable officer sign-in, review decisions, CSV imports, and audit logging.'}
         </div>
-        <Link to="/priority" className="text-sm text-river underline font-medium">
-          Open the public Priority Table in the meantime →
+        <Link
+          to="/priority"
+          className="inline-flex items-center min-h-[44px] text-sm text-river underline font-semibold"
+        >
+          {isMr
+            ? 'तोपर्यंत सार्वजनिक प्राधान्य यादी उघडा →'
+            : 'Open the public Priority Table in the meantime →'}
         </Link>
       </div>
     );
@@ -98,7 +113,9 @@ export default function OfficerPage() {
       />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-ink">Citizen report review queue</h2>
+        <h2 className="text-lg font-semibold text-ink">
+          {isMr ? 'नागरिक नोंद तपासणी रांग' : 'Citizen report review queue'}
+        </h2>
         {reportsQuery.isLoading && <LoadingState />}
         {reportsQuery.error && (
           <ErrorState message={reportsQuery.error.message} onRetry={() => reportsQuery.refetch()} />
@@ -168,7 +185,9 @@ export default function OfficerPage() {
       {isAdmin && (
         <>
           <section className="border border-line bg-surface rounded-sm p-5 space-y-3">
-            <h2 className="text-lg font-semibold text-ink">Admin CSV import</h2>
+            <h2 className="text-lg font-semibold text-ink">
+              {isMr ? 'अ‍ॅडमिन CSV आयात' : 'Admin CSV import'}
+            </h2>
             <p className="text-xs text-muted">
               Every row is validated with Zod before running a PostgreSQL transaction. Invalid
               values (such as water depth -999) reject the entire batch and record an audit entry.
@@ -205,7 +224,7 @@ export default function OfficerPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-ink">Audit log</h2>
+            <h2 className="text-lg font-semibold text-ink">{isMr ? 'ऑडिट लॉग' : 'Audit log'}</h2>
             {auditQuery.isLoading && <LoadingState />}
             {auditQuery.data && (
               <div className="border border-line bg-surface rounded-sm overflow-x-auto">
