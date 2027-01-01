@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Button, PageHeader } from '../components/ui';
 
 export default function LoginPage() {
   const { databaseConfigured, setUser } = useAuth();
+  const { lang } = useLanguage();
+  const isMr = lang === 'mr';
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -40,36 +43,50 @@ export default function LoginPage() {
   return (
     <div className="max-w-md space-y-5">
       <PageHeader
-        title={mode === 'login' ? 'Sign in' : 'Create citizen account'}
-        lead="Accounts use hashed passwords, httpOnly session cookies, and CSRF protection."
+        title={
+          mode === 'login'
+            ? isMr
+              ? 'साइन इन'
+              : 'Sign in'
+            : isMr
+              ? 'नागरिक खाते तयार करा'
+              : 'Create citizen account'
+        }
+        lead={
+          isMr
+            ? 'खात्यांसाठी एन्क्रिप्टेड पासवर्ड, httpOnly कुकी आणि CSRF सुरक्षा वापरली जाते.'
+            : 'Accounts use hashed passwords, httpOnly session cookies, and CSRF protection.'
+        }
       />
 
       {!databaseConfigured && (
         <div
           role="note"
-          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded-sm"
+          className="border-l-4 border-warning bg-warning-bg px-4 py-3 text-sm text-ink rounded"
         >
-          <strong className="font-semibold text-warning">Database not connected yet:</strong> This
-          deployment is currently serving read-only CSV records. Once <code>DATABASE_URL</code>,{' '}
-          <code>DIRECT_URL</code>, and <code>JWT_SECRET</code> are set in Vercel, sign-in, citizen
-          reports, and officer review activate automatically.
+          <strong className="font-semibold text-warning">
+            {isMr ? 'डेटाबेस अद्याप जोडलेला नाही:' : 'Database not connected yet:'}
+          </strong>{' '}
+          {isMr
+            ? 'सध्या हे पोर्टल केवळ वाचण्यायोग्य CSV नोंदी दाखवते. Vercel मध्ये DATABASE_URL, DIRECT_URL आणि JWT_SECRET जोडल्यावर लॉगिन सक्रिय होईल.'
+            : 'This deployment is currently serving read-only CSV records. Once DATABASE_URL, DIRECT_URL, and JWT_SECRET are set in Vercel, sign-in, citizen reports, and officer review activate automatically.'}
         </div>
       )}
 
-      <div className="flex border border-line rounded-sm overflow-hidden w-fit">
+      <div className="flex border border-line rounded overflow-hidden w-fit">
         <button
           type="button"
           onClick={() => {
             setMode('login');
             setError('');
           }}
-          className={`px-4 py-1.5 text-sm font-medium ${
+          className={`min-h-[44px] px-4 py-1.5 text-sm font-semibold ${
             mode === 'login'
-              ? 'bg-river text-white dark:text-[#14191D]'
+              ? 'bg-river text-white dark:text-[#0E1A21]'
               : 'bg-surface text-muted hover:bg-subtle'
           }`}
         >
-          Sign in
+          {isMr ? 'साइन इन' : 'Sign in'}
         </button>
         <button
           type="button"
@@ -77,25 +94,25 @@ export default function LoginPage() {
             setMode('register');
             setError('');
           }}
-          className={`px-4 py-1.5 text-sm font-medium border-l border-line ${
+          className={`min-h-[44px] px-4 py-1.5 text-sm font-semibold border-l border-line ${
             mode === 'register'
-              ? 'bg-river text-white dark:text-[#14191D]'
+              ? 'bg-river text-white dark:text-[#0E1A21]'
               : 'bg-surface text-muted hover:bg-subtle'
           }`}
         >
-          Register
+          {isMr ? 'नोंदणी करा' : 'Register'}
         </button>
       </div>
 
       <form
         onSubmit={handleSubmit}
         aria-disabled={!databaseConfigured}
-        className="border border-line bg-surface rounded-sm p-5 space-y-4"
+        className="border border-line bg-surface rounded p-5 space-y-4 shadow-soft"
       >
         {mode === 'register' && (
           <div>
-            <label htmlFor="auth-name" className="block text-xs font-semibold text-ink mb-1">
-              Full name
+            <label htmlFor="auth-name" className="block text-sm font-semibold text-ink mb-1">
+              {isMr ? 'पूर्ण नाव' : 'Full name'}
             </label>
             <input
               id="auth-name"
@@ -105,14 +122,14 @@ export default function LoginPage() {
               disabled={!databaseConfigured || submitting}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
+              className="w-full min-h-[44px] px-3 py-2 text-base bg-canvas border border-line rounded disabled:opacity-60"
             />
           </div>
         )}
 
         <div>
-          <label htmlFor="auth-email" className="block text-xs font-semibold text-ink mb-1">
-            Email address
+          <label htmlFor="auth-email" className="block text-sm font-semibold text-ink mb-1">
+            {isMr ? 'ईमेल पत्ता' : 'Email address'}
           </label>
           <input
             id="auth-email"
@@ -121,13 +138,14 @@ export default function LoginPage() {
             disabled={!databaseConfigured || submitting}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
+            className="w-full min-h-[44px] px-3 py-2 text-base bg-canvas border border-line rounded disabled:opacity-60"
           />
         </div>
 
         <div>
-          <label htmlFor="auth-password" className="block text-xs font-semibold text-ink mb-1">
-            Password {mode === 'register' ? '(minimum 8 characters)' : ''}
+          <label htmlFor="auth-password" className="block text-sm font-semibold text-ink mb-1">
+            {isMr ? 'पासवर्ड' : 'Password'}{' '}
+            {mode === 'register' ? (isMr ? '(किमान 8 अक्षरे)' : '(minimum 8 characters)') : ''}
           </label>
           <input
             id="auth-password"
@@ -137,7 +155,7 @@ export default function LoginPage() {
             disabled={!databaseConfigured || submitting}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-canvas border border-line rounded-sm disabled:opacity-60"
+            className="w-full min-h-[44px] px-3 py-2 text-base bg-canvas border border-line rounded disabled:opacity-60"
           />
         </div>
 
@@ -148,7 +166,17 @@ export default function LoginPage() {
         )}
 
         <Button type="submit" disabled={!databaseConfigured || submitting} className="w-full">
-          {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : 'Create citizen account'}
+          {submitting
+            ? isMr
+              ? 'कृपया थांबा...'
+              : 'Please wait...'
+            : mode === 'login'
+              ? isMr
+                ? 'साइन इन'
+                : 'Sign in'
+              : isMr
+                ? 'नागरिक खाते तयार करा'
+                : 'Create citizen account'}
         </Button>
       </form>
     </div>
