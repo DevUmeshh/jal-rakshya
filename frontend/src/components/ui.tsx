@@ -285,6 +285,8 @@ export function Toast({
   tone?: 'success' | 'info' | 'error';
   onClose?: () => void;
 }) {
+  const { lang } = useLanguage();
+  const dismissLabel = lang === 'mr' ? 'बंद करा' : lang === 'hi' ? 'बंद करें' : 'Dismiss';
   const styles = {
     success: 'bg-safe-bg border-safe/40 text-safe',
     info: 'bg-river-tint border-river/30 text-river',
@@ -294,22 +296,22 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 md:max-w-sm flex items-center gap-2.5 px-4 py-3 border rounded shadow-card text-sm font-medium ${styles[tone]}`}
+      className={`fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 md:max-w-sm flex items-center gap-2.5 px-4 py-2 border rounded shadow-card text-sm font-medium ${styles[tone]}`}
     >
       {tone === 'error' ? (
         <FiAlertCircle size={18} className="flex-shrink-0" aria-hidden="true" />
       ) : (
         <FiCheckCircle size={18} className="flex-shrink-0" aria-hidden="true" />
       )}
-      <span className="flex-1 text-ink">{message}</span>
+      <span className="flex-1 text-ink py-1">{message}</span>
       {onClose && (
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss"
-          className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded hover:bg-surface/60"
+          aria-label={dismissLabel}
+          className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded hover:bg-surface/60"
         >
-          <FiX size={16} aria-hidden="true" />
+          <FiX size={18} aria-hidden="true" />
         </button>
       )}
     </div>

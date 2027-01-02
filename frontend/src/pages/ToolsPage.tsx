@@ -14,91 +14,117 @@ import { PageHeader } from '../components/ui';
 export default function ToolsPage() {
   const { lang } = useLanguage();
   const isMr = lang === 'mr';
+  const isHi = lang === 'hi';
+  const pick = (en: string, hi: string, mr: string) => (isMr ? mr : isHi ? hi : en);
 
   const tools = [
     {
       to: '/calculator',
       icon: FiCloudRain,
-      title: isMr ? 'पाऊसपाणी संकलन कॅल्क्युलेटर' : 'Rainwater Harvesting Calculator',
-      desc: isMr
-        ? 'छताचे क्षेत्रफळ व पावसावरून वार्षिक संकलन लिटरमध्ये काढा.'
-        : 'Calculate annual harvestable rainwater from roof area, material, and rainfall.',
-      badge: isMr ? 'अंदाज' : 'Estimate',
+      title: pick(
+        'Rainwater Harvesting Calculator',
+        'वर्षा जल संचयन कैलकुलेटर',
+        'पाऊसपाणी संकलन कॅल्क्युलेटर'
+      ),
+      desc: pick(
+        'Calculate annual harvestable rainwater from roof area, material, and rainfall.',
+        'छत के क्षेत्रफल, सामग्री और वर्षा से वार्षिक वर्षा जल संचयन लीटर में निकालें।',
+        'छताचे क्षेत्रफळ व पावसावरून वार्षिक संकलन लिटरमध्ये काढा.'
+      ),
+      badge: pick('Estimate', 'अनुमान', 'अंदाज'),
     },
     {
       to: '/tools/water-budget',
       icon: FiDroplet,
-      title: isMr ? 'पाणी अर्थसंकल्प (Water Budget)' : 'Water Budget Estimator',
-      desc: isMr
-        ? 'CGWB GEC-2015 बेसॉल्ट मानकांवर आधारित अंदाजे पुनर्भरण विरुद्ध मागणी.'
-        : 'Estimated recharge vs demand using CGWB GEC-2015 basalt infiltration norms.',
-      badge: isMr ? 'अंदाज' : 'Estimate',
+      title: pick(
+        'Water Budget Estimator',
+        'जल बजट अनुमानक (Water Budget)',
+        'पाणी अर्थसंकल्प (Water Budget)'
+      ),
+      desc: pick(
+        'Estimated recharge vs demand using CGWB GEC-2015 basalt infiltration norms.',
+        'CGWB GEC-2015 बेसॉल्ट मानकों पर आधारित अनुमानित पुनर्भरण बनाम माँग।',
+        'CGWB GEC-2015 बेसॉल्ट मानकांवर आधारित अंदाजे पुनर्भरण विरुद्ध मागणी.'
+      ),
+      badge: pick('Estimate', 'अनुमान', 'अंदाज'),
     },
     {
       to: '/tools/simulator',
       icon: FiSliders,
-      title: isMr ? 'बदल सिम्युलेटर (What-If)' : 'What-If Simulator',
-      desc: isMr
-        ? 'ठिबक सिंचन, पुनर्भरण व पीक बदलाचे पूर्वी/नंतर परिणाम पहा.'
-        : 'Model drip irrigation, recharge pits, and crop shift scenarios with reset.',
-      badge: isMr ? 'अंदाज' : 'Estimate',
+      title: pick('What-If Simulator', 'क्या-होगा सिम्युलेटर (What-If)', 'बदल सिम्युलेटर (What-If)'),
+      desc: pick(
+        'Model drip irrigation, recharge pits, and crop shift scenarios with reset.',
+        'ड्रिप सिंचाई, पुनर्भरण गड्ढे और फसल बदलाव के पहले/बाद परिणाम देखें।',
+        'ठिबक सिंचन, पुनर्भरण व पीक बदलाचे पूर्वी/नंतर परिणाम पहा.'
+      ),
+      badge: pick('Estimate', 'अनुमान', 'अंदाज'),
     },
     {
       to: '/tools/crop-advisor',
       icon: FiTrendingUp,
-      title: isMr ? 'पीक सल्लागार' : 'Crop Advisor',
-      desc: isMr
-        ? 'FAO/ICAR पाणी गरज संदर्भ (हंगामी mm) व स्थानिक पडताळणी सूचना.'
-        : 'FAO/ICAR seasonal crop water reference ranges with village rainfall comparison.',
-      badge: isMr ? 'संदर्भ' : 'Reference',
+      title: pick('Crop Advisor', 'फसल सलाहकार', 'पीक सल्लागार'),
+      desc: pick(
+        'FAO/ICAR seasonal crop water reference ranges with village rainfall comparison.',
+        'FAO/ICAR मौसमी फसल जल आवश्यकता संदर्भ और गाँव की वर्षा से तुलना।',
+        'FAO/ICAR पाणी गरज संदर्भ (हंगामी mm) व स्थानिक पडताळणी सूचना.'
+      ),
+      badge: pick('Reference', 'संदर्भ', 'संदर्भ'),
     },
     {
       to: '/tools/schemes',
       icon: FiBookOpen,
-      title: isMr ? 'योजना शोधक' : 'Scheme Finder',
-      desc: isMr
-        ? 'PMKSY, MahaDBT, GSDA आणि जलसंधारण योजनांच्या अधिकृत पोर्टल लिंक्स.'
-        : 'Verified official portals for PMKSY, MahaDBT, GSDA, and conservation programmes.',
-      badge: isMr ? 'अधिकृत लिंक्स' : 'Official links',
+      title: pick('Scheme Finder', 'योजना खोजक', 'योजना शोधक'),
+      desc: pick(
+        'Verified official portals for PMKSY, MahaDBT, GSDA, and conservation programmes.',
+        'PMKSY, MahaDBT, GSDA और जल संरक्षण योजनाओं के आधिकारिक पोर्टल लिंक।',
+        'PMKSY, MahaDBT, GSDA आणि जलसंधारण योजनांच्या अधिकृत पोर्टल लिंक्स.'
+      ),
+      badge: pick('Official links', 'आधिकारिक लिंक', 'अधिकृत लिंक्स'),
     },
     {
       to: '/compare',
       icon: FiFileText,
-      title: isMr ? 'गावांची तुलना' : 'Compare Villages',
-      desc: isMr
-        ? 'एका गावाची जिल्हा सरासरी व जवळच्या गावांशी तुलना करा.'
-        : 'Compare one station with the Nashik district average and nearby stations.',
-      badge: isMr ? 'डेटा' : 'Data',
+      title: pick('Compare Villages', 'गाँवों की तुलना', 'गावांची तुलना'),
+      desc: pick(
+        'Compare one station with the Nashik district average and nearby stations.',
+        'एक स्टेशन की नाशिक जिला औसत और नजदीकी स्टेशनों से तुलना करें।',
+        'एका गावाची जिल्हा सरासरी व जवळच्या गावांशी तुलना करा.'
+      ),
+      badge: pick('Data', 'डेटा', 'डेटा'),
     },
     {
       to: '/reports',
       icon: FiShield,
-      title: isMr ? 'विहीर पाणी पातळी नोंदी' : 'Citizen Well Reports',
-      desc: isMr
-        ? 'विहिरीची खोली नोंदवा (डेटाबेस जोडल्यानंतर सक्रिय).'
-        : 'Submit well depth readings for officer review (requires connected PostgreSQL).',
-      badge: isMr ? 'लॉगिन' : 'Auth',
+      title: pick('Citizen Well Reports', 'नागरिक कुआँ रिपोर्ट', 'विहीर पाणी पातळी नोंदी'),
+      desc: pick(
+        'Submit well depth readings for officer review (requires connected PostgreSQL).',
+        'अधिकारी समीक्षा के लिए कुएँ की गहराई दर्ज करें (PostgreSQL कनेक्ट होने पर सक्रिय)।',
+        'विहिरीची खोली नोंदवा (डेटाबेस जोडल्यानंतर सक्रिय).'
+      ),
+      badge: pick('Auth', 'लॉगिन', 'लॉगिन'),
     },
     {
       to: '/officer',
       icon: FiShield,
-      title: isMr ? 'अधिकारी व अ‍ॅडमिन कन्सोल' : 'Officer & Admin Console',
-      desc: isMr
-        ? 'नागरिक नोंदी तपासा आणि CSV डेटा आयात करा.'
-        : 'Review pending citizen reports, import validated CSV files, and inspect audit logs.',
-      badge: isMr ? 'अधिकारी' : 'Staff',
+      title: pick('Officer & Admin Console', 'अधिकारी व एडमिन कंसोल', 'अधिकारी व अ‍ॅडमिन कन्सोल'),
+      desc: pick(
+        'Review pending citizen reports, import validated CSV files, and inspect audit logs.',
+        'लंबित नागरिक रिपोर्ट की समीक्षा करें, सत्यापित CSV आयात करें और ऑडिट लॉग देखें।',
+        'नागरिक नोंदी तपासा आणि CSV डेटा आयात करा.'
+      ),
+      badge: pick('Staff', 'अधिकारी', 'अधिकारी'),
     },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={isMr ? 'साधने आणि मार्गदर्शन' : 'Water Planning Tools'}
-        lead={
-          isMr
-            ? 'शेतकरी, सरपंच आणि अधिकाऱ्यांसाठी सोपी नियोजन साधने. प्रत्येक अंदाज स्पष्टपणे दर्शविला आहे.'
-            : 'Practical planning tools for farmers, gram panchayats, and district officials. All estimates display their assumptions and sources.'
-        }
+        title={pick('Water Planning Tools', 'जल नियोजन उपकरण', 'साधने आणि मार्गदर्शन')}
+        lead={pick(
+          'Practical planning tools for farmers, gram panchayats, and district officials. All estimates display their assumptions and sources.',
+          'किसानों, ग्राम पंचायतों और जिला अधिकारियों के लिए सरल नियोजन उपकरण। हर अनुमान के साथ उसकी मान्यताएँ और स्रोत दिए गए हैं।',
+          'शेतकरी, सरपंच आणि अधिकाऱ्यांसाठी सोपी नियोजन साधने. प्रत्येक अंदाज स्पष्टपणे दर्शविला आहे.'
+        )}
       />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tools.map((tool) => {
