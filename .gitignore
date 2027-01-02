@@ -20,6 +20,7 @@ data/upload_*
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # IDE
 .vscode/
