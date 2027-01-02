@@ -1,0 +1,18 @@
+{
+  "name": "Jal-Rakshya — Nashik Groundwater Records",
+  "short_name": "Jal-Rakshya",
+  "description": "Check recorded groundwater depth, rainfall, depletion rate, status, and rainwater harvesting estimates for Nashik district.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7FAFB",
+  "theme_color": "#1B4965",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='24' fill='%231B4965'/%3E%3Cpath d='M96 36C72 72 54 94.8 54 117a42 42 0 0 0 84 0C138 94.8 120 72 96 36z' fill='%23FAF9F6'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
