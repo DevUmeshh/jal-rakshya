@@ -2,6 +2,15 @@ import type { LanguageCode } from '../i18n/translations';
 import type { RecommendedAction, StationSummary } from '../types/api';
 
 export function formatPlainAnswer(s: StationSummary, lang: LanguageCode): string {
+  if (lang === 'hi') {
+    if (s.status === 'Safe') {
+      return `${s.year} के रिकॉर्ड के अनुसार ${s.location} सुरक्षित (स्कोर ${s.waterScore}/100) श्रेणी में है।`;
+    }
+    if (s.status === 'Warning') {
+      return `${s.year} के रिकॉर्ड के अनुसार ${s.location} चेतावनी (स्कोर ${s.waterScore}/100) श्रेणी में है; पानी का सावधानी से उपयोग करें।`;
+    }
+    return `${s.year} के रिकॉर्ड के अनुसार ${s.location} गंभीर (स्कोर ${s.waterScore}/100) श्रेणी में है और भूजल पर अधिक दबाव है।`;
+  }
   if (lang !== 'mr') return s.plainAnswer;
   if (s.status === 'Safe') {
     return `${s.year} मधील नोंदीनुसार ${s.location} हे गाव सुरक्षित (गुण ${s.waterScore}/100) श्रेणीत आहे.`;
@@ -12,7 +21,19 @@ export function formatPlainAnswer(s: StationSummary, lang: LanguageCode): string
   return `${s.year} मधील नोंदीनुसार ${s.location} हे गाव गंभीर (गुण ${s.waterScore}/100) श्रेणीत असून भूजलावर मोठा ताण आहे.`;
 }
 
-export function translateReasonFlag(flag: string): string {
+export function translateReasonFlag(flag: string, lang: LanguageCode = 'mr'): string {
+  if (lang === 'hi') {
+    return flag
+      .replace('Critical depth', 'गंभीर जल गहराई')
+      .replace('Deep water table', 'गहरा जल स्तर')
+      .replace('Severe depletion', 'अत्यधिक गिरावट दर')
+      .replace('High depletion', 'उच्च गिरावट दर')
+      .replace('Very low rainfall', 'अति कम वर्षा')
+      .replace('Low rainfall', 'कम वर्षा')
+      .replace('pH outside', 'pH सुरक्षित सीमा से बाहर')
+      .replace('threshold', 'सीमा')
+      .replace('recorded', 'दर्ज');
+  }
   return flag
     .replace('Critical depth', 'गंभीर पाणी खोली')
     .replace('Deep water table', 'खोल पाणी पातळी')
@@ -26,9 +47,18 @@ export function translateReasonFlag(flag: string): string {
 }
 
 export function formatReasonSummary(s: StationSummary, lang: LanguageCode): string {
+  if (lang === 'hi') {
+    if (s.reasons.length > 0) {
+      return `पार की गई सीमाएँ: ${s.reasons.map((r) => translateReasonFlag(r, 'hi')).join('; ')}.`;
+    }
+    if (s.status === 'Safe') {
+      return 'सभी प्रमुख मानक सुरक्षित सीमा के भीतर हैं।';
+    }
+    return `कोई एकल गंभीर सीमा पार नहीं हुई है, फिर भी गहराई (${s.groundwaterLevel} m), वर्षा (${s.rainfall} mm), गिरावट दर (${s.depletionRate}%) और pH (${s.ph}) का संयुक्त स्कोर (${s.waterScore}/100) सुरक्षित सीमा (70) से नीचे है।`;
+  }
   if (lang !== 'mr') return s.reasonSummary;
   if (s.reasons.length > 0) {
-    return `ओलांडलेल्या मर्यादा: ${s.reasons.map(translateReasonFlag).join('; ')}.`;
+    return `ओलांडलेल्या मर्यादा: ${s.reasons.map((r) => translateReasonFlag(r, 'mr')).join('; ')}.`;
   }
   if (s.status === 'Safe') {
     return 'सर्व प्रमुख घटक सुरक्षित मर्यादेत आहेत.';
@@ -41,6 +71,41 @@ export function formatAction(
   s: StationSummary,
   lang: LanguageCode
 ): { title: string; detail: string } {
+  if (lang === 'hi') {
+    switch (act.key) {
+      case 'action_recharge_pit':
+        return {
+          title: 'भूजल पुनर्भरण को प्राथमिकता दें',
+          detail: `जल स्तर की गहराई ${s.groundwaterLevel} m है। मानसून से पहले छत पुनर्भरण गड्ढों और चेक डैम की सफाई या निर्माण करें।`,
+        };
+      case 'action_protect_recharge':
+        return {
+          title: 'स्थानीय पुनर्भरण ढाँचों को सुरक्षित रखें',
+          detail: `जल स्तर की गहराई ${s.groundwaterLevel} m है। मानसून से पहले सोख गड्ढों और खेत तालाबों से गाद साफ रखें।`,
+        };
+      case 'action_drip_irrigation':
+        return {
+          title: 'सिंचाई की माँग कम करें',
+          detail: `${s.depletionRate}% गिरावट दर और ${s.rainfall} mm वर्षा के कारण बाढ़ सिंचाई की जगह ड्रिप/स्प्रिंकलर व कम पानी वाली फसलें अपनाएँ।`,
+        };
+      case 'action_rainwater_harvest':
+        return {
+          title: 'छत के वर्षा जल का संचयन करें',
+          detail: `${s.rainfall} mm वर्षा के आधार पर वर्षा जल कैलकुलेटर से टैंक क्षमता का अनुमान लगाएँ।`,
+        };
+      case 'action_test_water':
+        return {
+          title: 'पेयजल की गुणवत्ता जाँचें',
+          detail: `दर्ज pH ${s.ph} है। पीने से पहले प्रयोगशाला में पानी की जाँच करवाएँ।`,
+        };
+      case 'action_track_well':
+      default:
+        return {
+          title: 'मौसमी कुआँ गहराई दर्ज करें',
+          detail: `यह डेटा केवल ${s.year} का है। मानसून से पहले और बाद की गहराई दर्ज करें और GSDA/CGWB रिपोर्ट से मिलान करें।`,
+        };
+    }
+  }
   if (lang !== 'mr') return { title: act.title, detail: act.detail };
   switch (act.key) {
     case 'action_recharge_pit':
